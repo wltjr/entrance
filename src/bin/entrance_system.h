@@ -9,6 +9,11 @@
 const char *entrance_system_distro_get(void);
 
 /**
+ * Initialize system detection
+ */
+void entrance_system_init(void);
+
+/**
  * @brief Get distro logo path (lazy init)
  * 
  * @return const char* distro logo path
