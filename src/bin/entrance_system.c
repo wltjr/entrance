@@ -13,11 +13,6 @@ static void _entrance_system_distro_detect();
  */
 static void _entrance_system_logo_detect(void);
 
-/**
- * Initialize system detection
- */
-static void _entrance_system_init(void);
-
 static char *_distro = NULL;
 static char *_logo_path = NULL;
 
@@ -133,8 +128,8 @@ _entrance_system_logo_detect(void)
    _logo_path = NULL;
 }
 
-static void
-_entrance_system_init(void)
+void
+entrance_system_init(void)
 {
    char hostname[256] = "localhost";
    
@@ -162,7 +157,7 @@ const char *
 entrance_system_distro_get(void)
 {
    if (!_distro)
-     _entrance_system_init();
+     entrance_system_init();
    
    return _distro;
 }
@@ -171,7 +166,7 @@ const char *
 entrance_system_logo_get(void)
 {
    if (!_distro)  /* Use distro as init flag */
-     _entrance_system_init();
+     entrance_system_init();
    
    return _logo_path;
 }
