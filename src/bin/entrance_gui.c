@@ -214,6 +214,7 @@ _entrance_gui_login_form(Entrance_Screen *screen, Evas_Object *obj)
     elm_object_part_text_set (ol, ENTRANCE_EDJE_PART_VERSION, version);
 
     /* distro logo */
+    entrance_system_init();
     logo_path = entrance_system_logo_get();
     if (logo_path)
     {
