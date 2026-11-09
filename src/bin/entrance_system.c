@@ -18,7 +18,6 @@ static void _entrance_system_logo_detect(void);
  */
 static void _entrance_system_init(void);
 
-static char *_hostname = NULL;
 static char *_distro = NULL;
 static char *_logo_path = NULL;
 
@@ -137,25 +136,25 @@ _entrance_system_logo_detect(void)
 static void
 _entrance_system_init(void)
 {
-   char hostname[256];
+   char hostname[256] = "localhost";
    
    /* Get hostname */
    if (gethostname(hostname, sizeof(hostname)) == 0)
      {
-        char *dot = strchr(hostname, '.');
+        char *dot;
+
+        hostname[sizeof(hostname) - 1] = '\0';
+        dot = strchr(hostname, '.');
         if (dot) *dot = '\0';
-        _hostname = strdup(hostname);
      }
-   else
-     _hostname = strdup("localhost");
-   
+
    /* Detect distro and logo */
    _entrance_system_distro_detect();
    _entrance_system_logo_detect();
    
    PT("System: %s on %s, logo: %s", 
       _distro ? _distro : "unknown",
-      _hostname ? _hostname : "unknown",
+      hostname,
       _logo_path ? _logo_path : "none");
 }
 
@@ -182,8 +181,6 @@ entrance_system_shutdown()
 {
     if(_distro)
         free(_distro);
-    if(_hostname)
-        free(_hostname);
     if(_logo_path)
         free(_logo_path);
 }
