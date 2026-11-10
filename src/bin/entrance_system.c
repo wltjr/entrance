@@ -18,6 +18,15 @@ static void _entrance_system_distro_detect();
 static Eina_Bool _entrance_system_icon_name_valid(const char *name);
 
 /**
+ * @brief Lookup and set the distro logo from icon theme
+ *
+ * @param name distro logo filename
+ *
+ * @return Eina_Bool true if logo found and set, false if not
+ */
+static Eina_Bool _entrance_system_logo_path_set(const char *name);
+
+/**
  * Find distro logo in standard paths
  */
 static void _entrance_system_logo_detect(void);
@@ -195,6 +204,41 @@ _entrance_system_icon_name_valid(const char *name)
      }
 
    return EINA_TRUE;
+}
+
+static Eina_Bool
+_entrance_system_logo_path_set(const char *name)
+{
+   static const unsigned int sizes[] = { 128, 96, 64, 48, 32 };
+   const char *themes[2];
+   unsigned int theme_count = 0;
+   unsigned int i;
+   unsigned int j;
+
+   if (!_entrance_system_icon_name_valid(name))
+     return EINA_FALSE;
+
+   themes[theme_count++] = elm_config_icon_theme_get();
+   if (!themes[0] || strcmp(themes[0], "hicolor"))
+     themes[theme_count++] = "hicolor";
+
+   for (i = 0; i < theme_count; i++)
+     {
+        const char *path;
+
+        if (!themes[i]) continue;
+        for (j = 0; j < sizeof(sizes) / sizeof(sizes[0]); j++)
+          {
+             path = efreet_icon_path_find(themes[i], name, sizes[j]);
+             if (path)
+               {
+                  _logo_path = strdup(path);
+                  return _logo_path ? EINA_TRUE : EINA_FALSE;
+               }
+          }
+     }
+
+   return EINA_FALSE;
 }
 
 void
