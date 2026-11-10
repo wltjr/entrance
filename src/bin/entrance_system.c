@@ -9,6 +9,15 @@
 static void _entrance_system_distro_detect();
 
 /**
+ * @brief Validate icon filename
+ *
+ * @param name icon filename
+ *
+ * @return Eina_Bool true if valid, false if not
+ */
+static Eina_Bool _entrance_system_icon_name_valid(const char *name);
+
+/**
  * Find distro logo in standard paths
  */
 static void _entrance_system_logo_detect(void);
@@ -144,13 +153,13 @@ _entrance_system_value_set(char **dest, const char *name)
     size_t len;
 
     if (*dest || !name)
-        return NULL;
+        return;
 
     start = name;
     while (*start && isspace((unsigned char)*start))
         start++;
     if (!*start)
-        return NULL;
+        return;
 
     end = start + strlen(start);
     while ((end > start) && isspace((unsigned char)*(end - 1)))
@@ -166,9 +175,26 @@ _entrance_system_value_set(char **dest, const char *name)
 
     len = end - start;
     if (!len)
-        return NULL;
+        return;
 
     *dest = eina_strndup(start, len);
+}
+
+static Eina_Bool
+_entrance_system_icon_name_valid(const char *name)
+{
+   const char *p;
+
+   if (!name || !name[0]) return EINA_FALSE;
+
+   for (p = name; *p; p++)
+     {
+        if (!isalnum((unsigned char)*p) &&
+            (*p != '-') && (*p != '_') && (*p != '.'))
+          return EINA_FALSE;
+     }
+
+   return EINA_TRUE;
 }
 
 void
