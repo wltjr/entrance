@@ -18,6 +18,15 @@ static void _entrance_system_distro_detect();
 static Eina_Bool _entrance_system_icon_name_valid(const char *name);
 
 /**
+ * @brief Lookup and set the distro logo from distro id
+ *
+ * @param id distro id
+ *
+ * @return Eina_Bool true if logo found and set, false if not
+ */
+static Eina_Bool _entrance_system_logo_id_set(const char *id);
+
+/**
  * @brief Lookup and set the distro logo from icon theme
  *
  * @param name distro logo filename
@@ -204,6 +213,28 @@ _entrance_system_icon_name_valid(const char *name)
      }
 
    return EINA_TRUE;
+}
+
+static Eina_Bool
+_entrance_system_logo_id_set(const char *id)
+{
+   char name[256];
+   int len;
+
+   if (!_entrance_system_icon_name_valid(id))
+     return EINA_FALSE;
+
+   len = snprintf(name, sizeof(name), "distributor-logo-%s", id);
+   if ((len >= 0) && ((size_t)len < sizeof(name)) &&
+       _entrance_system_logo_path_set(name))
+     return EINA_TRUE;
+
+   len = snprintf(name, sizeof(name), "start-here-%s", id);
+   if ((len >= 0) && ((size_t)len < sizeof(name)) &&
+       _entrance_system_logo_path_set(name))
+     return EINA_TRUE;
+
+   return EINA_FALSE;
 }
 
 static Eina_Bool
