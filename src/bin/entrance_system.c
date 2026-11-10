@@ -13,6 +13,14 @@ static void _entrance_system_distro_detect();
  */
 static void _entrance_system_logo_detect(void);
 
+/**
+ * @brief Set value from /etc/os-release file
+ *
+ * @param dest string variable to store the value
+ * @param name parameter name to get value from
+ */
+static void _entrance_system_value_set(char **dest, const char *name);
+
 static char *_distro = NULL;
 static char *_logo_path = NULL;
 
@@ -126,6 +134,41 @@ _entrance_system_logo_detect(void)
      }
    
    _logo_path = NULL;
+}
+
+static void
+_entrance_system_value_set(char **dest, const char *name)
+{
+    const char *start;
+    const char *end;
+    size_t len;
+
+    if (*dest || !name)
+        return NULL;
+
+    start = name;
+    while (*start && isspace((unsigned char)*start))
+        start++;
+    if (!*start)
+        return NULL;
+
+    end = start + strlen(start);
+    while ((end > start) && isspace((unsigned char)*(end - 1)))
+        end--;
+
+    if (((end - start) >= 2) &&
+        (((*start == '"') && (*(end - 1) == '"')) ||
+         ((*start == '\'') && (*(end - 1) == '\''))))
+    {
+        start++;
+        end--;
+    }
+
+    len = end - start;
+    if (!len)
+        return NULL;
+
+    *dest = eina_strndup(start, len);
 }
 
 void
