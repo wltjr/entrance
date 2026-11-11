@@ -94,58 +94,15 @@ _entrance_system_distro_detect(void)
 static void
 _entrance_system_logo_detect(void)
 {
-   const char *paths[] = {
-      "/usr/share/icons/gentoo/64x64/",
-      "/usr/share/icons/gentoo/48x48/",
-      "/usr/share/icons/hicolor/128x128/apps/",
-      "/usr/share/icons/hicolor/64x64/apps/",
-      "/usr/share/icons/Papirus/64x64/apps/",
-      "/usr/share/icons/Papirus/48x48/apps/",
-      "/usr/share/icons/Vertex/places/symbolic/",
-      "/usr/share/pixmaps/"
-   };
-   const char *exts[] = {".svg", ".png", ""};
-   const char *icon_name = NULL;
-   
-   if (!_distro)
-     {
-        _logo_path = NULL;
-        return;
-     }
-   
-   /* Map distro name to icon name */
-   if (strstr(_distro, "Arch"))
-     icon_name = "archlinux";
-   else if (strstr(_distro, "Debian"))
-     icon_name = "debian-logo";
-   else if (strstr(_distro, "Fedora"))
-     icon_name = "fedora";
-   else if (strstr(_distro, "Gentoo"))
-     icon_name = "gentoo";
-   else if (strstr(_distro, "openSUSE"))
-     icon_name = "opensuse";
-   else if (strstr(_distro, "Ubuntu"))
-     icon_name = "ubuntu-logo";
-   else
-     icon_name = "distributor-logo";
-   
-   /* Search for logo */
-   for (size_t i = 0; i < sizeof(paths)/sizeof(paths[0]); i++)
-     {
-        for (int j = 0; j < (int)(sizeof(exts)/sizeof(exts[0])); j++)
-          {
-             char path[512];
-             snprintf(path, sizeof(path), "%s%s%s", paths[i], icon_name, exts[j]);
-             
-             if (ecore_file_exists(path))
-               {
-                  _logo_path = strdup(path);
-                  return;
-               }
-          }
-     }
-   
    _logo_path = NULL;
+
+   if (!elm_need_efreet())
+     return;
+
+   if (_entrance_system_logo_path_set(_distro_logo))
+     return;
+   if (_entrance_system_logo_id_set(_distro_id))
+     return;
 }
 
 static void
