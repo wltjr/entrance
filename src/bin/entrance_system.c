@@ -258,10 +258,14 @@ entrance_system_logo_get(void)
 }
 
 void
-entrance_system_shutdown()
+entrance_system_shutdown(void)
 {
-    if(_distro)
-        free(_distro);
-    if(_logo_path)
-        free(_logo_path);
+   free(_distro);
+   free(_distro_id);
+   free(_distro_logo);
+   free(_logo_path);
+   _distro = NULL;
+   _distro_id = NULL;
+   _distro_logo = NULL;
+   _logo_path = NULL;
 }
