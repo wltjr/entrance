@@ -1,4 +1,4 @@
-#include <sys/utsname.h>
+#include <ctype.h>
 #include <unistd.h>
 
 #include "entrance_client.h"
@@ -218,7 +218,7 @@ void
 entrance_system_init(void)
 {
    char hostname[256] = "localhost";
-   
+
    /* Get hostname */
    if (gethostname(hostname, sizeof(hostname)) == 0)
      {
@@ -232,8 +232,8 @@ entrance_system_init(void)
    /* Detect distro and logo */
    _entrance_system_distro_detect();
    _entrance_system_logo_detect();
-   
-   PT("System: %s on %s, logo: %s", 
+
+   PT("System: %s on %s, logo: %s",
       _distro ? _distro : "unknown",
       hostname,
       _logo_path ? _logo_path : "none");
@@ -244,16 +244,16 @@ entrance_system_distro_get(void)
 {
    if (!_distro)
      entrance_system_init();
-   
+
    return _distro;
 }
 
 const char *
 entrance_system_logo_get(void)
 {
-   if (!_distro)  /* Use distro as init flag */
+   if (!_distro)
      entrance_system_init();
-   
+
    return _logo_path;
 }
 
