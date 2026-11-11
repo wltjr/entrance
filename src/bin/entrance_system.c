@@ -49,6 +49,8 @@ static void _entrance_system_logo_detect(void);
 static void _entrance_system_value_set(char **dest, const char *name);
 
 static char *_distro = NULL;
+static char *_distro_id = NULL;
+static char *_distro_logo = NULL;
 static char *_logo_path = NULL;
 
 
@@ -56,54 +58,37 @@ static void
 _entrance_system_distro_detect(void)
 {
    FILE *f;
-   size_t len;
-   char line[256];
+   char line[512];
    char *name = NULL;
-   
+
    f = fopen("/etc/os-release", "r");
    if (!f)
      f = fopen("/usr/lib/os-release", "r");
-   
+
    if (!f)
      {
         _distro = strdup("Linux");
         return;
      }
-   
+
    while (fgets(line, sizeof(line), f))
      {
         char key[64];
-        char value[128];
-        
-        if (sscanf(line, "%63[^=]=%127[^\n]", key, value) == 2)
-          {
-             /* Remove quotes */
-             char *v = value;
-             if (*v == '"') v++;                    // move from v[0] to v[1]
-             char *end = v + strnlen(v, 127) - 1;   // only 127 elements remain
-             if (*end == '"') *end = '\0';
+        char value[448];
 
-             if (!strcmp(key, "NAME"))
-               {
-                  name = strdup(v);
-                  break;
-               }
-          }
+        if (sscanf(line, "%63[^=]=%447[^\n]", key, value) != 2)
+          continue;
+
+        if (!strcmp(key, "NAME"))
+          _entrance_system_value_set(&name, value);
+        else if (!strcmp(key, "ID"))
+          _entrance_system_value_set(&_distro_id, value);
+        else if (!strcmp(key, "LOGO"))
+          _entrance_system_value_set(&_distro_logo, value);
      }
    fclose(f);
 
-   /* sanitize input */
-    if(name)
-    {
-        len = strnlen(name, PATH_MAX - 1);
-        for(size_t i = 0; i < len; i++)
-        {
-            if (name[i] == '\n' || name[i] == '\r')
-                name[i] = ' ';
-        }
-    }
-
-   _distro = name ? name : strdup("Linux");
+   _distro = name ? name : strdup(_distro_id ? _distro_id : "Linux");
 }
 
 static void
