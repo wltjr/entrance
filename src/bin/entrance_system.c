@@ -183,33 +183,31 @@ static Eina_Bool
 _entrance_system_logo_path_set(const char *name)
 {
    static const unsigned int sizes[] = { 128, 96, 64, 48, 32 };
-   const char *themes[2];
-   unsigned int theme_count = 0;
-   unsigned int i;
-   unsigned int j;
+   const char *path;
+   Eina_List *themes;
+   Eina_List *t;
+   Efreet_Icon_Theme *theme;
 
    if (!_entrance_system_icon_name_valid(name))
      return EINA_FALSE;
 
-   themes[theme_count++] = elm_config_icon_theme_get();
-   if (!themes[0] || strcmp(themes[0], "hicolor"))
-     themes[theme_count++] = "hicolor";
-
-   for (i = 0; i < theme_count; i++)
-     {
-        const char *path;
-
-        if (!themes[i]) continue;
-        for (j = 0; j < sizeof(sizes) / sizeof(sizes[0]); j++)
+   themes = efreet_icon_theme_list_get();
+   PT("icon themes: %d", eina_list_count(themes));
+   EINA_LIST_FOREACH(themes, t, theme)
+   {
+        for (int i = 0; i < 5; i++)
           {
-             path = efreet_icon_path_find(themes[i], name, sizes[j]);
+             path = efreet_icon_path_find(theme->name.internal, name, sizes[i]);
              if (path)
                {
+                  PT("using theme: %s", theme->name.internal);
+                  PT("logo path: %s", path);
                   _logo_path = strdup(path);
                   return _logo_path ? EINA_TRUE : EINA_FALSE;
                }
           }
-     }
+   }
+   eina_list_free(themes);
 
    return EINA_FALSE;
 }
