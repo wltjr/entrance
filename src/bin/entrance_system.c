@@ -171,6 +171,9 @@ _entrance_system_logo_id_set(const char *id)
        _entrance_system_logo_path_set(name))
      return EINA_TRUE;
 
+   if (_entrance_system_logo_path_set("distributor-logo"))
+     return EINA_TRUE;
+
    len = snprintf(name, sizeof(name), "start-here-%s", id);
    if ((len >= 0) && ((size_t)len < sizeof(name)) &&
        _entrance_system_logo_path_set(name))
