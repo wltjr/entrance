@@ -571,10 +571,12 @@ entrance_session_list_get(void)
 static void
 _entrance_session_desktops_init(void)
 {
+    efreet_init();
    efreet_desktop_type_alias(EFREET_DESKTOP_TYPE_APPLICATION, "XSession");
    _entrance_session_desktops_scan("/etc/X11/Sessions");
    _entrance_session_desktops_scan("/usr/share/xsessions");
    _entrance_session_desktops_scan("/usr/share/wayland-sessions");
+    efreet_shutdown();
 }
 
 static void
