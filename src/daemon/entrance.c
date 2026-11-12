@@ -760,7 +760,6 @@ main (int argc, char ** argv)
    eina_log_domain_level_set("entrance_client", 5);
 
    eet_init();
-   efreet_init();
    entrance_config_init();
    if (!entrance_config)
      {
