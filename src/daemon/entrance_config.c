@@ -67,6 +67,7 @@ _conf_get(void)
    if (!f)
      {
         PT("Failed to open "SYSTEM_CONFIG_DIR"/entrance/"ENTRANCE_CONFIG_FILE);
+        eet_close(ef);
         return;
      }
 
