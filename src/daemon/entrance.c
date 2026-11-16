@@ -383,6 +383,8 @@ _entrance_start_client(int id, const char *display)
          {
            _entrance_clients[id]->pid = ecore_exe_pid_get(_entrance_clients[id]->exe);
            PT("entrance_client started pid %d", _entrance_clients[id]->pid);
+           PT("keyboard init");
+           entrance_keyboard_init();
          }
      }
    flock(home_dir, LOCK_UN);
@@ -839,8 +841,6 @@ main (int argc, char ** argv)
 
    PT("history init");
    entrance_history_init();
-   PT("keyboard init");
-   entrance_keyboard_init();
    if (_entrance_auto_login && _entrance_autologin_lock_get())
      {
         PT("autologin init");
@@ -859,6 +859,8 @@ main (int argc, char ** argv)
         entrance_session_login(0, entrance_config->session, EINA_TRUE);
         sleep(30);
         xcb_disconnect(disp);
+        PT("keyboard init");
+        entrance_keyboard_init();
         _entrance_session_wait(0);
         _entrance_autologin_lock_del();
  
