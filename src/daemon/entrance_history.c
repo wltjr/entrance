@@ -36,6 +36,7 @@ _entrance_users_conf_get(void)
     if (!f)
     {
         PT("Failed to open " SYSTEM_CONFIG_DIR "/entrance/" ENTRANCE_USERS_CONFIG_CONF_FILE);
+        eet_close(ef);
         return;
     }
 
