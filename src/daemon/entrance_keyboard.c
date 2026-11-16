@@ -43,7 +43,7 @@ _entrance_keyboard_connect()
     xcb_xkb_use_extension_cookie_t cookie;
     xcb_generic_error_t *error = NULL;
 
-    _xcb_connection = xcb_connect(NULL, NULL);
+    _xcb_connection = xcb_connect(entrance_config->command.xdisplay, NULL);
 
     if (!_xcb_connection)
     {
