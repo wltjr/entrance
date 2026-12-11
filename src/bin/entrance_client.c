@@ -69,6 +69,14 @@ main(int argc, char **argv)
    int uid = 0;
    unsigned char quit_option = 0;
 
+#ifdef ENABLE_NLS
+   /* Initialize gettext translations */
+   setlocale(LC_ALL, "");
+   bindtextdomain(PACKAGE, PACKAGE_LOCALE_DIR);
+   bind_textdomain_codeset(PACKAGE, "UTF-8");
+   textdomain(PACKAGE);
+#endif
+
    Ecore_Getopt_Value values[] =
      {
         ECORE_GETOPT_VALUE_STR(display),
