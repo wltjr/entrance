@@ -145,10 +145,13 @@ static Eina_Bool
 _entrance_system_icon_name_valid(const char *name)
 {
    const char *p;
+   const char *end;
 
    if (!name || !name[0]) return EINA_FALSE;
 
-   for (p = name; *p; p++)
+   p = name;
+   end = p + strlen(name);
+   for (; end > p && *p; p++)
      {
         if (!isalnum((unsigned char)*p) &&
             (*p != '-') && (*p != '_') && (*p != '.'))
