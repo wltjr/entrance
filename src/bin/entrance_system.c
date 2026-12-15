@@ -79,6 +79,19 @@ _entrance_system_distro_detect(void)
         if (sscanf(line, "%63[^=]=%447[^\n]", key, value) != 2)
           continue;
 
+        /* sanitize input */
+        if(!strcmp(key, "NAME") || !strcmp(key, "ID") || !strcmp(key, "LOGO"))
+        {
+            size_t len;
+
+            len = strnlen(value, sizeof(value) - 1);
+            for(size_t i = 0; i < len; i++)
+            {
+                if (value[i] == '\n' || value[i] == '\r')
+                    value[i] = ' ';
+            }
+        }
+
         if (!strcmp(key, "NAME"))
           _entrance_system_value_set(&name, value);
         else if (!strcmp(key, "ID"))
