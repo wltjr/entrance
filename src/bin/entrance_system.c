@@ -116,7 +116,8 @@ _entrance_system_value_set(char **dest, const char *name)
         return;
 
     start = name;
-    while (*start && isspace((unsigned char)*start))
+    end = start + strlen(start);
+    while ((end > start) && *start && isspace((unsigned char)*start))
         start++;
     if (!*start)
         return;
