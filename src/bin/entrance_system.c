@@ -101,7 +101,9 @@ _entrance_system_distro_detect(void)
      }
    fclose(f);
 
-   _distro = name ? name : strdup(_distro_id ? _distro_id : "Linux");
+   if(!_distro_id)
+     _distro_id = strdup("Linux");
+   _distro = name ? name : strdup(_distro_id);
 }
 
 static void
