@@ -203,7 +203,7 @@ _entrance_system_logo_path_set(const char *name)
    const char *path;
    Eina_List *themes;
    Eina_List *t;
-   Efreet_Icon_Theme *theme;
+   const Efreet_Icon_Theme *theme;
 
    if (!_entrance_system_icon_name_valid(name))
      return EINA_FALSE;
