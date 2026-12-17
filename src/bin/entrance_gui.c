@@ -778,11 +778,7 @@ _entrance_gui_user_content_get(void *data EINA_UNUSED,
 
         ic = entrance_gui_theme_get(obj, ENTRANCE_EDJE_GROUP_USER);
         if ((!eu->image.path) && (!eu->image.group))
-          {
-             o = _entrance_gui_user_icon_random_get(obj, eu->login);
-             if(eu->image.path || eu->image.group)
-                 elm_image_file_get(o,&(eu->image.path),&(eu->image.group));
-          }
+          o = _entrance_gui_user_icon_random_get(obj, eu->login);
         else if(eu->image.path && (!eu->image.group))
           {
              o = elm_icon_add(obj);
