@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: entrance\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2017-09-30 14:41-0400\n"
+"POT-Creation-Date: 2026-12-17 15:12+0100\n"
 "PO-Revision-Date: 2017-09-19 21:03-0400\n"
 "Last-Translator: William L Thomson Jr <w@wltjr.com>\n"
 "Language-Team: William L Thomson Jr <w@wltjr.com>\n"
@@ -16,22 +16,38 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/bin/entrance_login.c:52
+#: src/bin/entrance_login.c:73
 msgid "Please enter your user name"
 msgstr "Bitte geben Sie Ihren Benutzernamen ein"
 
-#: src/bin/entrance_login.c:59
+#: src/bin/entrance_login.c:80
 msgid "Please enter your password"
 msgstr "Bitte geben Sie Ihr Passwort ein"
 
-#: src/bin/entrance_login.c:223
+#: src/bin/entrance_login.c:87
+msgid "Please choose a login session"
+msgstr "Bitte wählen Sie eine Anmeldesitzung aus"
+
+#: src/bin/entrance_login.c:253
 msgid "Login failed"
 msgstr "Anmeldung Fehlgeschlagen"
 
-#: src/bin/entrance_login.c:300
+#: src/bin/entrance_login.c:332
 msgid "Login"
 msgstr "Anmeldung"
 
-#: src/bin/entrance_login.c:314
+#: src/bin/entrance_login.c:343
 msgid "Password"
 msgstr "Passwort"
+
+#: src/bin/entrance_gui.c:819
+msgid "Shutdown"
+msgstr "Herunterfahren"
+
+#: src/bin/entrance_gui.c:820
+msgid "Reboot"
+msgstr "Neu starten"
+
+#: src/bin/entrance_gui.c:821
+msgid "Suspend"
+msgstr "Aussetzen"
