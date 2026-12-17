@@ -285,7 +285,6 @@ entrance_session_cookie(int id)
     static const char *dig = "0123456789abcdef";
 
    _sessions[id]->mcookie = calloc(33, sizeof(char));
-   _sessions[id]->mcookie[0] = 'a';
 
    long rand = 0;
    size_t read = 0;
