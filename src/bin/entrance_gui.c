@@ -38,6 +38,7 @@ typedef struct Entrance_Gui_
         Eina_Bool random;
      } conf_bg;
    unsigned char changed;
+   Eina_Bool bg_changed;
    Eina_Bool req_passwd : 1;
    Eina_Bool showlogin : 1;
    Eina_Bool vkbd_enabled : 1;
@@ -507,30 +508,28 @@ entrance_gui_conf_set(const Entrance_Conf_Gui_Event *conf)
        (conf->bg.path) && (*conf->bg.path))
      {
         eina_stringshare_replace(&_gui->bg.path, conf->bg.path);
-        _gui->changed &= ENTRANCE_CONF_WALLPAPER;
+        _gui->bg_changed = EINA_TRUE;
         _gui->conf_bg.path = conf->bg.path;
      }
    if (_gui->bg.group != conf->bg.group && 
        (conf->bg.group) && (*conf->bg.group))
      {
         eina_stringshare_replace(&_gui->bg.group, conf->bg.group);
-        _gui->changed &= ENTRANCE_CONF_WALLPAPER;
+        _gui->bg_changed = EINA_TRUE;
         _gui->conf_bg.group = conf->bg.group;
      }
    if (_gui->conf_bg.random != conf->bg.random)
      {
         _gui->conf_bg.random = conf->bg.random;
-        _gui->changed &= ENTRANCE_CONF_WALLPAPER;
+        _gui->bg_changed = EINA_TRUE;
      }
    if (_gui->req_passwd != conf->req_passwd)
      {
         _gui->req_passwd = conf->req_passwd;
-        _gui->changed &= ENTRANCE_CONF_REQ_PASSWD;
      }
    if (_gui->showlogin != conf->showlogin)
      {
         _gui->showlogin = conf->showlogin;
-        _gui->changed &= ENTRANCE_CONF_SHOWLOGIN;
         // not the best location but better than in _entrance_gui_update
         if(_gui->showlogin)
         {
@@ -542,14 +541,11 @@ entrance_gui_conf_set(const Entrance_Conf_Gui_Event *conf)
    if (_gui->vkbd_enabled != conf->vkbd_enabled)
      {
         _gui->vkbd_enabled = conf->vkbd_enabled;
-        _gui->changed &= ENTRANCE_CONF_VKBD;
      }
    if (_gui->autoselect_last_user != conf->autoselect_last_user)
      {
         _gui->autoselect_last_user = conf->autoselect_last_user;
-        _gui->changed &= ENTRANCE_CONF_AUTOSELECT;
      }
-   _gui->changed = ~ENTRANCE_CONF_NONE;
    _entrance_gui_update();
 }
 
