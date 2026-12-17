@@ -39,13 +39,7 @@ static Eina_Bool _login_login_timer_cb(void *data);
 typedef struct _Entrance_Gui_Login
 {
    Ecore_Timer *write_timer;
-   Ecore_Event_Handler *handler;
    Entrance_Xsession *session;
-   struct
-     {
-        Entrance_Login_Cb login;
-        void *data;
-     } func;
    void *auth;
    Eina_Bool error : 1;
    Eina_Bool wait : 1;
@@ -314,7 +308,7 @@ entrance_login_shutdown(void)
 }
 
 Evas_Object *
-entrance_login_add(Evas_Object *obj, void *data)
+entrance_login_add(Evas_Object *obj)
 {
    Evas_Object *h;
    Evas_Object *l;
@@ -325,7 +319,6 @@ entrance_login_add(Evas_Object *obj, void *data)
    _login = calloc(1, sizeof(Entrance_Gui_Login));
    if (!_login)
      return NULL;
-   _login->func.data = data;
    o = entrance_gui_theme_get(obj, ENTRANCE_EDJE_GROUP_LOGIN);
 
    /* login label */
