@@ -233,7 +233,7 @@ _entrance_gui_login_form(Entrance_Screen *screen, Evas_Object *obj)
     }
     entrance_system_shutdown();
 
-    o = entrance_login_add(ol, screen);
+    o = entrance_login_add(ol);
     if (!o)
     {
         /* Failed to create login, cleanup screen */
