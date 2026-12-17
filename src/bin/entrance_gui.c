@@ -59,6 +59,7 @@ static char *_entrance_gui_action_text_get(void *data,
 static char *_entrance_gui_user_text_get(void *data,
                                          Evas_Object *obj EINA_UNUSED,
                                          const char *part);
+static const char *_entrance_gui_action_label_get(const char *label);
 static const char *_entrance_gui_background_random_get(const char *username);
 static Evas_Object *_entrance_gui_background_obj_get(Evas_Object *par,
                                                      const char *path,
