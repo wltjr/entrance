@@ -595,7 +595,7 @@ _entrance_gui_update(void)
    Entrance_Screen *screen;
 
     Evas_Object *bg = NULL;
-    if (_gui->changed & ENTRANCE_CONF_WALLPAPER)
+    if (_gui->bg_changed)
     {
         EINA_LIST_FOREACH(_gui->screens, l, screen)
         {
@@ -618,7 +618,7 @@ _entrance_gui_update(void)
              screen->background = bg;
           }
      }
-   _gui->changed = 0;
+   _gui->bg_changed = EINA_FALSE;
 }
 
 static const char *
