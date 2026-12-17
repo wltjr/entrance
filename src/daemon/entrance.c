@@ -721,9 +721,8 @@ main (int argc, char ** argv)
    int args;
    unsigned char quit_option = 0;
 
-   /* PAM modules localize their messages through gettext, which relies on
-    * LC_MESSAGES. Leave LC_NUMERIC untouched: it is used to build display
-    * names such as ":0.1" in _entrance_xserver_start(). */
+   /* Only LC_MESSAGES for PAM modules to localize messages through gettext.
+      Leave LC_NUMERIC untouched for display names such as ":0.1". */
    setlocale(LC_MESSAGES, "");
 
    Ecore_Getopt_Value values[] =
