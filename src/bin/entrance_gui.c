@@ -6,15 +6,6 @@
 #include "entrance_client.h"
 #include "entrance_edje.h"
 
-enum {
-     ENTRANCE_CONF_NONE = 0,
-     ENTRANCE_CONF_WALLPAPER = (1 << 0),
-     ENTRANCE_CONF_REQ_PASSWD = (1 << 1),
-     ENTRANCE_CONF_SHOWLOGIN = (1 << 2),
-     ENTRANCE_CONF_VKBD = (1 << 3),
-     ENTRANCE_CONF_AUTOSELECT = (1 << 4)
-};
-
 typedef struct Entrance_Gui_
 {
    Evas_Object *win;
@@ -37,7 +28,6 @@ typedef struct Entrance_Gui_
         const char *group;
         Eina_Bool random;
      } conf_bg;
-   unsigned char changed;
    Eina_Bool bg_changed;
    Eina_Bool req_passwd : 1;
    Eina_Bool showlogin : 1;
@@ -737,8 +727,7 @@ _entrance_gui_user_sel_cb(void *data,
     eina_stringshare_replace(&_gui->bg.group, group);
     _gui->bg.group = group;
 
-    _gui->changed &= ENTRANCE_CONF_WALLPAPER;
-    _gui->changed = ~ENTRANCE_CONF_NONE;
+    _gui->bg_changed = EINA_TRUE;
     _entrance_gui_update();
 }
 
