@@ -578,12 +578,6 @@ entrance_gui_req_passwd_get(void)
    return _gui->req_passwd;
 }
 
-Eina_Bool
-entrance_gui_vkbd_enabled_get(void)
-{
-   return _gui->vkbd_enabled;
-}
-
 static Evas_Object *
 _entrance_gui_background_obj_get(Evas_Object *par,
                                  const char *path,
