@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: entrance\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2017-09-30 14:39-0400\n"
+"POT-Creation-Date: 2026-12-17 15:12+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,22 +17,38 @@ msgstr ""
 "Content-Type: text/plain; charset=CHARSET\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/bin/entrance_login.c:52
+#: src/bin/entrance_login.c:73
 msgid "Please enter your user name"
 msgstr ""
 
-#: src/bin/entrance_login.c:59
+#: src/bin/entrance_login.c:80
 msgid "Please enter your password"
 msgstr ""
 
-#: src/bin/entrance_login.c:223
+#: src/bin/entrance_login.c:87
+msgid "Please choose a login session"
+msgstr ""
+
+#: src/bin/entrance_login.c:253
 msgid "Login failed"
 msgstr ""
 
-#: src/bin/entrance_login.c:300
+#: src/bin/entrance_login.c:332
 msgid "Login"
 msgstr ""
 
-#: src/bin/entrance_login.c:314
+#: src/bin/entrance_login.c:343
 msgid "Password"
+msgstr ""
+
+#: src/bin/entrance_gui.c:819
+msgid "Shutdown"
+msgstr ""
+
+#: src/bin/entrance_gui.c:820
+msgid "Reboot"
+msgstr ""
+
+#: src/bin/entrance_gui.c:821
+msgid "Suspend"
 msgstr ""
