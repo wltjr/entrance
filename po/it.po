@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: entrance\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2022-10-31 11:40-0400\n"
+"POT-Creation-Date: 2026-12-17 15:12+0100\n"
 "PO-Revision-Date: 2022-10-31 11:40-0400\n"
 "Last-Translator: Michele Cenacchi alias PokeMichele <pokemichelexd@gmail.com>\n"
 "Language-Team: William L Thomson Jr <w@wltjr.com>\n"
@@ -17,22 +17,38 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/bin/entrance_login.c:52
+#: src/bin/entrance_login.c:73
 msgid "Please enter your user name"
 msgstr "Inserisci il tuo Nome Utente"
 
-#: src/bin/entrance_login.c:59
+#: src/bin/entrance_login.c:80
 msgid "Please enter your password"
 msgstr "Inserisci la tua password"
 
-#: src/bin/entrance_login.c:223
+#: src/bin/entrance_login.c:87
+msgid "Please choose a login session"
+msgstr "Si prega di scegliere una sessione di accesso"
+
+#: src/bin/entrance_login.c:253
 msgid "Login failed"
 msgstr "Accesso Fallito"
 
-#: src/bin/entrance_login.c:300
+#: src/bin/entrance_login.c:332
 msgid "Login"
 msgstr "Login"
 
-#: src/bin/entrance_login.c:314
+#: src/bin/entrance_login.c:343
 msgid "Password"
 msgstr "Password"
+
+#: src/bin/entrance_gui.c:819
+msgid "Shutdown"
+msgstr "Spegni"
+
+#: src/bin/entrance_gui.c:820
+msgid "Reboot"
+msgstr "Riavvia"
+
+#: src/bin/entrance_gui.c:821
+msgid "Suspend"
+msgstr "Sospendi"
