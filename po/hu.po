@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: entrance\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2017-09-30 14:41-0400\n"
+"POT-Creation-Date: 2026-12-17 15:12+0100\n"
 "PO-Revision-Date: 2019-12-18 22:40+0100\n"
 "Last-Translator: Laszlo Kardos <echo bEBsYWNlc3ouYmxvZw== | base64 -d>\n"
 "Language-Team: Laszlo Kardos <echo bEBsYWNlc3ouYmxvZw== | base64 -d>\n"
@@ -18,22 +18,38 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 2.2.4\n"
 
-#: src/bin/entrance_login.c:52
+#: src/bin/entrance_login.c:73
 msgid "Please enter your user name"
 msgstr "Kérjük, adja meg a felhasználónevét"
 
-#: src/bin/entrance_login.c:59
+#: src/bin/entrance_login.c:80
 msgid "Please enter your password"
 msgstr "Kérjük, adja meg a jelszavát"
 
-#: src/bin/entrance_login.c:223
+#: src/bin/entrance_login.c:87
+msgid "Please choose a login session"
+msgstr "Kérjük, válasszon bejelentkezési munkamenetet"
+
+#: src/bin/entrance_login.c:253
 msgid "Login failed"
 msgstr "A bejelentkezés nem sikerült"
 
-#: src/bin/entrance_login.c:300
+#: src/bin/entrance_login.c:332
 msgid "Login"
 msgstr "Belépés"
 
-#: src/bin/entrance_login.c:314
+#: src/bin/entrance_login.c:343
 msgid "Password"
 msgstr "Jelszó"
+
+#: src/bin/entrance_gui.c:819
+msgid "Shutdown"
+msgstr "Leállítás"
+
+#: src/bin/entrance_gui.c:820
+msgid "Reboot"
+msgstr "Újraindítás"
+
+#: src/bin/entrance_gui.c:821
+msgid "Suspend"
+msgstr "Felfüggesztés"
