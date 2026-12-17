@@ -810,6 +810,18 @@ _entrance_gui_user_content_get(void *data EINA_UNUSED,
 ///////////////// ACTION //////////////////////////
 ///////////////////////////////////////////////////
 
+static const char *
+_entrance_gui_action_label_get(const char *label)
+{
+   /* Action labels are set by the daemon and arrive untranslated. Gettext
+    * is only initialized on the client side, so translate them here. The
+    * literal strings below let xgettext extract them into the catalog. */
+   if (!strcmp(label, "Shutdown")) return _("Shutdown");
+   if (!strcmp(label, "Reboot")) return _("Reboot");
+   if (!strcmp(label, "Suspend")) return _("Suspend");
+   return label;
+}
+
 static char *
 _entrance_gui_action_text_get(void *data,
                               Evas_Object *obj EINA_UNUSED,
@@ -819,7 +831,7 @@ _entrance_gui_action_text_get(void *data,
    ea = data;
    if (part && !strcmp(part, "icon"))
      return strdup(ea->icon);
-   return strdup(ea->label);
+   return strdup(_entrance_gui_action_label_get(ea->label));
 }
 
 static void
