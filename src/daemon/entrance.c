@@ -803,7 +803,6 @@ main (int argc, char ** argv)
 
    signal(SIGQUIT, _signal_cb);
    signal(SIGTERM, _signal_cb);
-   signal(SIGKILL, _signal_cb);
    signal(SIGINT, _signal_cb);
    signal(SIGHUP, _signal_cb);
    signal(SIGPIPE, _signal_cb);
