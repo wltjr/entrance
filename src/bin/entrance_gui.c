@@ -137,7 +137,6 @@ entrance_gui_init(const char *theme)
      }
    _gui->theme_icon_pool =
       _entrance_gui_theme_icons_cache_fill(_gui->win, _gui->theme);
-   _entrance_gui_update();
    xw = elm_win_xwindow_get(_gui->win);
    ecore_x_window_move(xw, 0, 0);
    ecore_x_event_mask_set(ecore_x_window_root_get(xw),
