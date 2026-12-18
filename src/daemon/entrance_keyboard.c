@@ -8,6 +8,9 @@ static void _entrance_keyboard_disconnect();
 static void _entrance_keyboard_indicator_masks_set();
 static void _entrance_keyboard_update();
 static uint8_t _entrance_keyboard_indicator_mask_get(uint8_t i);
+static Eina_Bool _entrance_keyboard_sync_cb(void *data);
+
+static Ecore_Timer *_entrance_keyboard_timer = NULL;
 
 uint8_t _mask_capslock = 0;
 uint8_t _mask_numlock = 0;
@@ -140,9 +143,9 @@ _entrance_keyboard_indicator_masks_set()
         name = _entrance_keyboard_atom_name_get(
                     xcb_get_atom_name(_xcb_connection, list.indicatorNames[i]));
 
-        if (strcmp(name, "Num Lock") == 0)
+        if (name && strcmp(name, "Num Lock") == 0)
             _mask_numlock = _entrance_keyboard_indicator_mask_get(i);
-        else if (strcmp(name, "Caps Lock") == 0)
+        else if (name && strcmp(name, "Caps Lock") == 0)
             _mask_capslock = _entrance_keyboard_indicator_mask_get(i);
 
         free(name);
@@ -167,11 +170,30 @@ _entrance_keyboard_update()
                                       XCB_XKB_ID_USE_CORE_KBD,
                                       mask_full,
                                       mask_cur,
-                                      1, 0, 0, 0, 0);
+                                      0, 0, 0, 0, 0);
 
     error = xcb_request_check(_xcb_connection, cookie);
     if (error)
         PT("failed to update state, error %d", error->error_code);
+}
+
+static Eina_Bool
+_entrance_keyboard_sync_cb(void *data EINA_UNUSED)
+{
+    _entrance_keyboard_timer = NULL;
+    entrance_keyboard_init();
+    return ECORE_CALLBACK_CANCEL;
+}
+
+void
+entrance_keyboard_sync()
+{
+    /* Session startup reloads the keymap and clears locks taken for the
+     * greeter. Autologin already waits this long before applying them. */
+    entrance_keyboard_init();
+    if (_entrance_keyboard_timer)
+        ecore_timer_del(_entrance_keyboard_timer);
+    _entrance_keyboard_timer = ecore_timer_add(30.0, _entrance_keyboard_sync_cb, NULL);
 }
 
 void entrance_keyboard_init()
