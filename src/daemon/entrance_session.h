@@ -76,6 +76,4 @@ pid_t entrance_session_pid_get(int id);
  */
 char *entrance_session_login_get(int id);
 
-Eina_List *entrance_session_list_get(void);
-
 #endif /* ENTRANCE_SESSION_H_ */

@@ -34,7 +34,7 @@ _entrance_server_add(void *data EINA_UNUSED, int type EINA_UNUSED, void *event E
      {
         PT("Sending xsessions");
         eev.type = ENTRANCE_EVENT_XSESSIONS;
-        eev.event.xsessions.xsessions = entrance_session_list_get();
+        eev.event.xsessions.xsessions = entrance_desktop_list_get();
         entrance_event_send(&eev);
      }
    if (entrance_config->custom_conf)

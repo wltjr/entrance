@@ -51,7 +51,7 @@ file per commit to streamline PR review an merging.
 
 Git commits should have a short message on the first line limited to 72
 characters such that it does not line wrap when viewed in a normal 80 character
-terminal. The short message should be preffixed as follows.
+terminal. The short message should be prefixed as follows.
 
 - `build:` For meson.build files in any build directory.
 - `ci:` For anything relating to building via GitHub actions in `.github/workflows/docker_build.yml`.
@@ -63,6 +63,7 @@ terminal. The short message should be preffixed as follows.
 - `po:` For translations in the `po/` directory, except for meson.build.
 - `tests:` For anything in the `src/test/` or `tests/` directory, except for meson.build.
 - `utils:` For anything in the `utils/` directory.
+- `README:` For any changes to `README.md`.
 
 The format may change, but for now, please, use one of the preffixes for any
 commit messages.
@@ -71,7 +72,8 @@ commit messages.
 
 After the first line, as many lines as necessary can be used,
 again within the 72 character limit. Please, consider using a
-list format.
+list format, but that is not a requirement. Details are
+preferred over minimal commit messages.
 
 ### Example Commit Message
 
@@ -97,7 +99,7 @@ becomes more well defined.
   - [ ] &#177; Uncalled code, identify never fired code paths
   - [x] User history and pretty much all of history
   - [x] Look over user icon/background
-  - [ ] Split desktop and session code in entrance_sessions
+  - [x] Split desktop and session code in entrance_sessions
   - [ ] Name uniformity on user/login/conf functions, vars etc.
 - [x] max tries, need to uncomment code and check it works with theme/UI?
 - [ ] &#177; [logind integration](#logindelogind-aka-systemd)

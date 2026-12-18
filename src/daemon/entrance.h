@@ -13,6 +13,7 @@
 #include <Ecore_File.h>
 #include <Efreet.h>
 
+#include "entrance_desktop.h"
 #include "entrance_session.h"
 #ifdef HAVE_PAM
 #include "entrance_pam.h"
