@@ -249,6 +249,8 @@ _entrance_session_run(int id,
      {
         PT("%s: session %d pid %d", PACKAGE, 0, pid);
         _sessions[id]->pid = pid;
+        if (!entrance_auto_login_enabled())
+          entrance_keyboard_sync();
      }
    else
      {
