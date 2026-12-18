@@ -1,7 +1,6 @@
 #include "entrance_tests.h"
 #include "../../../src/daemon/entrance_pam.h"
 
-static const char *_user_good = "ubuntu";
 static const char *_user_bad = "stranger";
 static const char *_passwd_good = "ubuntu";
 static const char *_passwd_bad = "badpw";
@@ -55,8 +54,17 @@ START_TEST(entrance_pam_test_user_good)
     entrance_pams_init(count);
 
     /* test known user */
-    result = entrance_pam_start(id, _service, _tty, _user_good);
+    result = entrance_pam_start(id, _service, _tty, entrance_test_user());
     ck_assert_int_eq(result, 0);
+
+    /* The image account password is the account name. A guessed password
+     * against any other account would count as a faillock failure. */
+    if (strcmp(entrance_test_user(), "ubuntu"))
+      {
+         PT("no known password for %s", entrance_test_user());
+         _entrance_pam_cleanup(id);
+         return;
+      }
 
     /* test known auth success */
     result = entrance_pam_passwd_set(id, _passwd_good);
@@ -109,7 +117,7 @@ START_TEST(entrance_pam_test_env_set_error)
     entrance_pams_init(count);
 
     /* test set item silent error */
-    result = entrance_pam_start(id, _service, _tty, _user_good);
+    result = entrance_pam_start(id, _service, _tty, entrance_test_user());
     ck_assert_int_eq(result, 0);
     result = entrance_pam_end(id);
     ck_assert_int_eq(result, 0);
@@ -130,7 +138,7 @@ START_TEST(entrance_pam_test_item_get_error)
     entrance_pams_init(count);
 
     /* test get item error nothing set */
-    result = entrance_pam_start(id, _service, _tty, _user_good);
+    result = entrance_pam_start(id, _service, _tty, entrance_test_user());
     ck_assert_int_eq(result, 0);
     result = entrance_pam_end(id);
     ck_assert_int_eq(result, 0);
@@ -151,11 +159,11 @@ START_TEST(entrance_pam_test_item_set_error)
     entrance_pams_init(count);
 
     /* test set item silent error */
-    result = entrance_pam_start(id, _service, _tty, _user_good);
+    result = entrance_pam_start(id, _service, _tty, entrance_test_user());
     ck_assert_int_eq(result, 0);
     result = entrance_pam_end(id);
     ck_assert_int_eq(result, 0);
-    result = entrance_pam_item_set(id, ENTRANCE_PAM_ITEM_RUSER, _user_good);
+    result = entrance_pam_item_set(id, ENTRANCE_PAM_ITEM_RUSER, entrance_test_user());
     ck_assert_int_eq(result, 1);
 
     _entrance_pam_cleanup(id);
