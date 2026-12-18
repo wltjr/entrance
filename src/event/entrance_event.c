@@ -17,8 +17,8 @@ static Eina_Bool _entrance_event_type_set(const char *type, void *data, Eina_Boo
 static Eet_Data_Descriptor *_entrance_event_action_dd(void);
 static Eet_Data_Descriptor *_entrance_event_actions_dd(void);
 static Eet_Data_Descriptor *_entrance_event_auth_dd(void);
-static Eet_Data_Descriptor *_entrance_event_conf_gui_dd(void);
-static Eet_Data_Descriptor *_entrance_event_conf_user_dd(Eina_Bool stream);
+static Eet_Data_Descriptor *_entrance_event_config_gui_dd(void);
+static Eet_Data_Descriptor *_entrance_event_login_dd(Eina_Bool stream);
 static Eet_Data_Descriptor *_entrance_event_image_dd(void);
 static Eet_Data_Descriptor *_entrance_event_new(void);
 static Eet_Data_Descriptor *_entrance_event_pid_dd(void);
@@ -49,7 +49,7 @@ _entrance_event_type_set(const char *type, void *data, Eina_Bool unknown)
    else if (!strcmp(type, ENTRANCE_EVENT_AUTH_NAME))
      *ev = ENTRANCE_EVENT_AUTH;
    else if (!strcmp(type, ENTRANCE_EVENT_CONF_GUI_NAME))
-     *ev = ENTRANCE_EVENT_CONF_GUI;
+     *ev = ENTRANCE_EVENT_CONFIG_GUI;
    else if (!strcmp(type, ENTRANCE_EVENT_PID_NAME))
      *ev = ENTRANCE_EVENT_PID;
    else if (!strcmp(type, ENTRANCE_EVENT_POOLS_NAME))
@@ -81,7 +81,7 @@ _entrance_event_type_get(const void *data, Eina_Bool *unknown)
         return ENTRANCE_EVENT_ACTIONS_NAME;
       case ENTRANCE_EVENT_AUTH:
         return ENTRANCE_EVENT_AUTH_NAME;
-      case ENTRANCE_EVENT_CONF_GUI:
+      case ENTRANCE_EVENT_CONFIG_GUI:
         return ENTRANCE_EVENT_CONF_GUI_NAME;
       case ENTRANCE_EVENT_PID:
         return ENTRANCE_EVENT_PID_NAME;
@@ -143,28 +143,28 @@ _entrance_event_auth_dd(void)
 }
 
 static Eet_Data_Descriptor *
-_entrance_event_conf_gui_dd(void)
+_entrance_event_config_gui_dd(void)
 {
    Eet_Data_Descriptor *edd;
    Eet_Data_Descriptor_Class eddc;
    EET_EINA_STREAM_DATA_DESCRIPTOR_CLASS_SET(&eddc,
-                                             Entrance_Conf_Gui_Event);
+                                             Entrance_Config_Gui_Event);
    edd = eet_data_descriptor_stream_new(&eddc);
-   EET_DATA_DESCRIPTOR_ADD_BASIC(edd, Entrance_Conf_Gui_Event, "bg.path",
+   EET_DATA_DESCRIPTOR_ADD_BASIC(edd, Entrance_Config_Gui_Event, "bg.path",
                                  bg.path, EET_T_STRING);
-   EET_DATA_DESCRIPTOR_ADD_BASIC(edd, Entrance_Conf_Gui_Event, "bg.group",
+   EET_DATA_DESCRIPTOR_ADD_BASIC(edd, Entrance_Config_Gui_Event, "bg.group",
                                  bg.group, EET_T_STRING);
-   EET_DATA_DESCRIPTOR_ADD_BASIC(edd, Entrance_Conf_Gui_Event, "bg.random",
+   EET_DATA_DESCRIPTOR_ADD_BASIC(edd, Entrance_Config_Gui_Event, "bg.random",
                                  bg.random, EET_T_UCHAR);
-   EET_DATA_DESCRIPTOR_ADD_BASIC(edd, Entrance_Conf_Gui_Event, "req_passwd",
-                                 req_passwd, EET_T_UCHAR);
-   EET_DATA_DESCRIPTOR_ADD_BASIC(edd, Entrance_Conf_Gui_Event, "showlogin",
+   EET_DATA_DESCRIPTOR_ADD_BASIC(edd, Entrance_Config_Gui_Event, "req_passwd",
+                                 require_password, EET_T_UCHAR);
+   EET_DATA_DESCRIPTOR_ADD_BASIC(edd, Entrance_Config_Gui_Event, "showlogin",
                                  showlogin, EET_T_UCHAR);
-   EET_DATA_DESCRIPTOR_ADD_BASIC(edd, Entrance_Conf_Gui_Event, "vkbd_enabled",
+   EET_DATA_DESCRIPTOR_ADD_BASIC(edd, Entrance_Config_Gui_Event, "vkbd_enabled",
                                  vkbd_enabled, EET_T_UCHAR);
-   EET_DATA_DESCRIPTOR_ADD_BASIC(edd, Entrance_Conf_Gui_Event, "autoselect_last_user",
-                                 autoselect_last_user, EET_T_UCHAR);
-   EET_DATA_DESCRIPTOR_ADD_BASIC(edd, Entrance_Conf_Gui_Event, "theme",
+   EET_DATA_DESCRIPTOR_ADD_BASIC(edd, Entrance_Config_Gui_Event, "autoselect_last_user",
+                                 autoselect_last_login, EET_T_UCHAR);
+   EET_DATA_DESCRIPTOR_ADD_BASIC(edd, Entrance_Config_Gui_Event, "theme",
                                  theme, EET_T_STRING);
    return edd;
 }
@@ -209,16 +209,16 @@ _entrance_event_users_dd(void)
    Eet_Data_Descriptor_Class eddc;
    Eet_Data_Descriptor_Class eddcl;
    EET_EINA_STREAM_DATA_DESCRIPTOR_CLASS_SET(&eddc, Entrance_Login);
-   edd = _entrance_event_conf_user_dd(EINA_TRUE);
+   edd = _entrance_event_login_dd(EINA_TRUE);
    EET_EINA_STREAM_DATA_DESCRIPTOR_CLASS_SET(&eddcl, Entrance_Users_Event);
    eddl = eet_data_descriptor_stream_new(&eddcl);
    EET_DATA_DESCRIPTOR_ADD_LIST(eddl, Entrance_Users_Event, "users",
-                                users, edd);
+                                logins, edd);
    return eddl;
 }
 
 static Eet_Data_Descriptor *
-_entrance_event_conf_user_dd(Eina_Bool stream)
+_entrance_event_login_dd(Eina_Bool stream)
 {
    Eet_Data_Descriptor *edd;
    Eet_Data_Descriptor *eddi;
@@ -330,7 +330,7 @@ _entrance_event_new(void)
    EET_DATA_DESCRIPTOR_ADD_MAPPING(unified, ENTRANCE_EVENT_AUTH_NAME,
                                    _entrance_event_auth_dd());
    EET_DATA_DESCRIPTOR_ADD_MAPPING(unified, ENTRANCE_EVENT_CONF_GUI_NAME,
-                                   _entrance_event_conf_gui_dd());
+                                   _entrance_event_config_gui_dd());
    EET_DATA_DESCRIPTOR_ADD_MAPPING(unified, ENTRANCE_EVENT_PID_NAME,
                                    _entrance_event_pid_dd());
    EET_DATA_DESCRIPTOR_ADD_MAPPING(unified, ENTRANCE_EVENT_POOLS_NAME,
@@ -390,8 +390,8 @@ entrance_event_received(const void *data, size_t size)
 }
 
 Eet_Data_Descriptor *
-entrance_event_user_dd(void)
+entrance_event_login_dd(void)
 {
   //this is used extern for the history!
-   return _entrance_event_conf_user_dd(EINA_FALSE);
+   return _entrance_event_login_dd(EINA_FALSE);
 }
