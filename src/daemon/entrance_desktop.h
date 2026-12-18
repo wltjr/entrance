@@ -7,6 +7,13 @@
 void entrance_desktop_init(void);
 
 /**
+ * @brief Scan one directory of desktop files into the shared desktop list
+ *
+ * @param dir directory of desktop files, or NULL
+ */
+void entrance_desktop_scan(const char *dir);
+
+/**
  * @brief Free the desktop list
  */
 void entrance_desktop_shutdown(void);
