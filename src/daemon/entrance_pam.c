@@ -8,7 +8,7 @@
 typedef struct Entrance_Pam_
 {
     long id;
-    char *passwd;
+    char *password;
     int last_result;
     Eina_Bool opened;
     pam_handle_t* handle;
@@ -90,7 +90,7 @@ _entrance_pam_conv(int num_msg,
            case PAM_PROMPT_ECHO_OFF:
               PT("echo off");
               /* PAM will free this, so we must duplicate it */
-              (*resp)[i].resp = _pams[id]->passwd ? strdup(_pams[id]->passwd) : NULL;
+              (*resp)[i].resp = _pams[id]->password ? strdup(_pams[id]->password) : NULL;
               break;
            case PAM_ERROR_MSG:
               PT("error: %s", msg[i]->msg);
@@ -174,7 +174,7 @@ entrance_pams_init(int count)
 }
 
 Eina_Bool
-entrance_pam_start(int id, const char *service, const char *tty, const char *user)
+entrance_pam_start(int id, const char *service, const char *tty, const char *login)
 {
    int status;
 
@@ -188,11 +188,11 @@ entrance_pam_start(int id, const char *service, const char *tty, const char *use
 
    struct pam_conv pam_conversation = { _entrance_pam_conv, &_pams[id]->id };
 
-   status = pam_start(service ? service : PACKAGE, user, &pam_conversation, &_pams[id]->handle);
+   status = pam_start(service ? service : PACKAGE, login, &pam_conversation, &_pams[id]->handle);
    if (status != 0) goto pam_error;
    status = entrance_pam_item_set(id, ENTRANCE_PAM_ITEM_TTY, tty);
    if (status != 0) goto pam_error;
-   status = entrance_pam_item_set(id, ENTRANCE_PAM_ITEM_RUSER, user);
+   status = entrance_pam_item_set(id, ENTRANCE_PAM_ITEM_RUSER, login);
    if (status != 0) goto pam_error;
    return 0;
 
@@ -261,24 +261,24 @@ entrance_pam_shutdown(int id)
     if(_pams[id])
     {
         eina_strbuf_free(_pams[id]->msgs);
-        free(_pams[id]->passwd);
-        _pams[id]->passwd = NULL;
+        free(_pams[id]->password);
+        _pams[id]->password = NULL;
         free(_pams[id]);
     }
 }
 
 void
-entrance_pams_shutdown()
+entrance_pams_shutdown(void)
 {
     if(_pams)
         free(_pams);
 }
 
 int
-entrance_pam_passwd_set(int id, const char *passwd)
+entrance_pam_password_set(int id, const char *password)
 {
-    _pams[id]->passwd = strdup(passwd);
-    if (!_pams[id]->passwd)
+    _pams[id]->password = strdup(password);
+    if (!_pams[id]->password)
         return 1;
     return 0;
 }
