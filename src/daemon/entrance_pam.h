@@ -93,11 +93,11 @@ int entrance_pam_item_set(int id, ENTRANCE_PAM_ITEM_TYPE type, const void *value
  * @brief Set the password for PAM authentication
  *
  * @param id of session in array, index value for now, could be seat id later
- * @param passwd user password for login
+ * @param password password for login
  *
  * @return int 0 on successful login, 1 if it fails
  */
-int entrance_pam_passwd_set(int id, const char *passwd);
+int entrance_pam_password_set(int id, const char *password);
 
 /**
  * @brief Allocate memory for Entrance_Pam structs, one per X server/seat
@@ -122,16 +122,16 @@ int entrance_pam_result_check(const char *event, int last_result);
  * @param id of session in array, index value for now, could be seat id later
  * @param service the name of the service for PAM_SERVICE
  * @param tty terminal name tty or vt
- * @param user user name for login
+ * @param login login name
  *
  * @return Eina_Bool true on success, false on failure
  */
-Eina_Bool entrance_pam_start(int id, const char *service, const char *tty, const char *user);
+Eina_Bool entrance_pam_start(int id, const char *service, const char *tty, const char *login);
 
 /**
  * @brief Shutdown all pams ( free array pointer, may have other usage later )
  */
-void entrance_pams_shutdown();
+void entrance_pams_shutdown(void);
 
 /**
  * @brief Close a specific PAM session
