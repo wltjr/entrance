@@ -102,17 +102,17 @@ _entrance_connect_read_cb(const void *data,
         else if (eev->type == ENTRANCE_EVENT_USERS)
           {
              PT("Users received");
-             entrance_gui_users_set(eev->event.users.users);
+             entrance_gui_logins_set(eev->event.users.logins);
           }
         else if (eev->type == ENTRANCE_EVENT_ACTIONS)
           {
              PT("Action received");
              entrance_gui_actions_set(eev->event.actions.actions);
           }
-        else if (eev->type == ENTRANCE_EVENT_CONF_GUI)
+        else if (eev->type == ENTRANCE_EVENT_CONFIG_GUI)
           {
              PT("Gui conf received");
-             entrance_gui_conf_set(&(eev->event.conf_gui));
+             entrance_gui_config_set(&(eev->event.config_gui));
           }
         else if (eev->type == ENTRANCE_EVENT_PID)
           {
