@@ -13,7 +13,7 @@ static void _entrance_login_auth_check_cb(void *data,
 static void _entrance_login_session_set(const Evas_Object *widget,
                                         const char *name);
 static void _login_auth_cb(void *data,
-                           const char *user EINA_UNUSED,
+                           const char *login EINA_UNUSED,
                            Eina_Bool granted,
                            const char *msgs);
 static void _login_check_auth(Evas_Object *widget);
@@ -32,7 +32,7 @@ static void _login_login_unfocused_cb(void *data,
 static void _login_xsession_clicked_cb(void *data,
                                        Evas_Object *obj EINA_UNUSED,
                                        void *event_info);
-static void _login_xsession_guess(void *data, const char *user);
+static void _login_xsession_guess(void *data, const char *login);
 static void _login_xsession_update(const Evas_Object *obj);
 static Eina_Bool _login_login_timer_cb(void *data);
 
@@ -57,19 +57,19 @@ static void
 _login_check_auth(Evas_Object *widget)
 {
    const Evas_Object *o;
-   const char *host;
-   const char *passwd;
+   const char *login;
+   const char *password;
 
    o = elm_object_part_content_get(widget, ENTRANCE_EDJE_PART_LOGIN);
-   host = elm_entry_markup_to_utf8(elm_object_text_get(o));
-   if(!host || *host == '\0')
+   login = elm_entry_markup_to_utf8(elm_object_text_get(o));
+   if(!login || *login == '\0')
      {
        ALERT_ERROR(widget, _("Please enter your user name"));
        return;
      }
    o = elm_object_part_content_get(widget, ENTRANCE_EDJE_PART_PASSWORD);
-   passwd = elm_entry_markup_to_utf8(elm_object_text_get(o));
-   if(entrance_gui_req_passwd_get() && (!passwd || *passwd == '\0'))
+   password = elm_entry_markup_to_utf8(elm_object_text_get(o));
+   if(entrance_gui_require_password_get() && (!password || *password == '\0'))
      {
        ALERT_ERROR(widget, _("Please enter your password"));
        return;
@@ -84,7 +84,7 @@ _login_check_auth(Evas_Object *widget)
    _login->wait = EINA_TRUE;
    if (!_login->auth)
      _login->auth = entrance_connect_auth_cb_add(_login_auth_cb, widget);
-   entrance_connect_auth_send(host, passwd, _login->session->name);
+   entrance_connect_auth_send(login, password, _login->session->name);
    elm_object_signal_emit(widget, ENTRANCE_EDJE_SIGNAL_AUTH_CHECKING, "");
 }
 /**
@@ -199,18 +199,18 @@ _login_xsession_update(const Evas_Object *obj)
 }
 
 static void
-_login_xsession_guess(void *data, const char *user)
+_login_xsession_guess(void *data, const char *login)
 {
    const Eina_List *l;
-   const Eina_List *users;
-   const Entrance_Login *eu;
+   const Eina_List *logins;
+   const Entrance_Login *el;
 
-   users = entrance_gui_users_get();
-   EINA_LIST_FOREACH(users, l, eu)
+   logins = entrance_gui_logins_get();
+   EINA_LIST_FOREACH(logins, l, el)
      {
-        if (!strcmp(eu->login, user))
+        if (!strcmp(el->login, login))
           {
-             _entrance_login_session_set(data, eu->session);
+             _entrance_login_session_set(data, el->session);
              break;
           }
      }
@@ -227,7 +227,7 @@ _login_xsession_clicked_cb(void *data, Evas_Object *obj EINA_UNUSED, void *event
 }
 
 static void
-_login_auth_cb(void *data, const char *user EINA_UNUSED, Eina_Bool granted, const char *msgs)
+_login_auth_cb(void *data, const char *login EINA_UNUSED, Eina_Bool granted, const char *msgs)
 {
    if (_login->wait)
      {
@@ -372,13 +372,13 @@ entrance_login_xsessions_populate(Evas_Object *widget, const Eina_List *xsession
 }
 
 void
-entrance_login_login_set(Evas_Object *widget, const char *user)
+entrance_login_login_set(Evas_Object *widget, const char *login)
 {
    Evas_Object *o;
    o = elm_object_part_content_get(widget, ENTRANCE_EDJE_PART_LOGIN);
-   elm_object_text_set(o, user);
+   elm_object_text_set(o, login);
    o = elm_object_part_content_get(widget, ENTRANCE_EDJE_PART_PASSWORD);
    elm_object_focus_set(o, EINA_TRUE);
 
-  _login_xsession_guess(widget, user);
+  _login_xsession_guess(widget, login);
 }
