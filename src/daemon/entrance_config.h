@@ -24,7 +24,7 @@ typedef struct _Entrance_Config
         const char *suspend;
         unsigned short vtnr;
      } command;
-   const char *userlogin;
+   const char *autologin_login;
    const char *lockfile;
    const char *logfile;
    const char *theme;
@@ -39,17 +39,17 @@ typedef struct _Entrance_Config
    Eina_Bool numlock;
    Eina_Bool autologin;
    Eina_Bool showlogin;
-   Eina_Bool custom_conf;
+   Eina_Bool custom_config;
    Eina_Bool vkbd_enabled;
-   Eina_Bool req_passwd;
-   Eina_Bool autoselect_last_user;
-   const char *start_user;
+   Eina_Bool require_password;
+   Eina_Bool autoselect_last_login;
+   const char *start_login;
 } Entrance_Config;
 
 /**
  * @brief Sets default configuration values
  */
-void entrance_config_defaults_set();
+void entrance_config_defaults_set(void);
 
 void entrance_config_init(void);
 void entrance_config_shutdown(void);
