@@ -31,6 +31,58 @@ again for logging into X sessions and initial support for Wayland sessions!
 
 The project has been resurrected from the dead to live on once again...
 
+## Contributing
+
+Contributions are most welcomed, but please adhere to the commit format
+requirement for consitency, they are a pet peeve and while semi-moot, it is
+mostly about being consistent.
+
+### One File per Commit
+
+Please, ensure only a single file per commit, or one commit per file, and if the
+file has multiple unrelated changes, changes to different functions etc, then
+two commits for the one file. The more commits the better, and the smaller the
+commits the better.
+
+Multi-file commits in PRs will be split up befor merge, please, ensure single
+file per commit to streamline PR review an merging.
+
+### Short First Line Commit Message
+
+Git commits should have a short message on the first line limited to 72
+characters such that it does not line wrap when viewed in a normal 80 character
+terminal. The short message should be preffixed as follows.
+
+- `build:` For meson.build files in any build directory.
+- `ci:` For anything relating to building via GitHub actions in `.github/workflows/docker_build.yml`.
+- `cd:` For anything relating to deployment via GitHub actions in `.github/workflows/release.yml`.
+- `sonar:` For anything relating to Sonar Scan.
+- `data:` For anything that resides in the `data/` directory, themes, conf files, etc.
+- `bin:` For anything in the `src/bin/` directory, except for meson.build.
+- `daemon:` For anything in the `src/daemon/` directory, except for meson.build.
+- `po:` For translations in the `po/` directory, except for meson.build.
+- `tests:` For anything in the `src/test/` or `tests/` directory, except for meson.build.
+- `utils:` For anything in the `utils/` directory.
+
+The format may change, but for now, please, use one of the preffixes for any
+commit messages.
+
+### Long Second+ Line Commit Message
+
+After the first line, as many lines as necessary can be used,
+again within the 72 character limit. Please, consider using a
+list format.
+
+### Example Commit Message
+
+```git
+daemon: an awesome contribution
+
+- This is the best contribution ever.
+- More details about the awesome contribution.
+- Even more details...
+```
+
 ## To-do
 
 Current todo list, this maybe revised for more accuracy as project direction
