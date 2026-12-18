@@ -223,16 +223,10 @@ _entrance_gui_login_form(Entrance_Screen *screen, Evas_Object *obj)
        Eina_Bool show_am_pm = EINA_TRUE;
        const char *lc_time = setlocale(LC_TIME, NULL);
        const char *tfmt = nl_langinfo(T_FMT);
-       if (lc_time && (!strcmp(lc_time, "C") || !strcmp(lc_time, "POSIX")))
-         {
-            show_am_pm = EINA_TRUE; /* keep historical default */
-         }
-       else if (tfmt)
+       if (tfmt)
          {
             if (strstr(tfmt, "%H"))
                show_am_pm = EINA_FALSE; /* locale uses 24-hour time */
-            else if (strstr(tfmt, "%I"))
-               show_am_pm = EINA_TRUE;  /* locale uses 12-hour time */
             else
               {
                  char ampm[16];
@@ -240,9 +234,7 @@ _entrance_gui_login_form(Entrance_Screen *screen, Evas_Object *obj)
                  memset(&t24, 0, sizeof(t24));
                  t24.tm_hour = 13;
                  ampm[0] = '\0';
-                 if (strftime(ampm, sizeof(ampm), "%p", &t24) > 0 && ampm[0] != '\0')
-                    show_am_pm = EINA_TRUE;
-                 else
+                 if (strftime(ampm, sizeof(ampm), "%p", &t24) <= 0 && ampm[0] == '\0')
                     show_am_pm = EINA_FALSE;
               }
          }
