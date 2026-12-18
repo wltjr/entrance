@@ -1,3 +1,6 @@
+#include <langinfo.h>
+#include <locale.h>
+#include <string.h>
 #include <time.h>
 #include <sys/utsname.h>
 
@@ -183,7 +186,35 @@ _entrance_gui_login_form(Entrance_Screen *screen, Evas_Object *obj)
 
     /* clock */
     o = elm_clock_add(ol);
-    elm_clock_show_am_pm_set(o, EINA_TRUE);
+    {
+       Eina_Bool show_am_pm = EINA_TRUE;
+       const char *lc_time = setlocale(LC_TIME, NULL);
+       const char *tfmt = nl_langinfo(T_FMT);
+       if (lc_time && (!strcmp(lc_time, "C") || !strcmp(lc_time, "POSIX")))
+         {
+            show_am_pm = EINA_TRUE; /* keep historical default */
+         }
+       else if (tfmt)
+         {
+            if (strstr(tfmt, "%H"))
+               show_am_pm = EINA_FALSE; /* locale uses 24-hour time */
+            else if (strstr(tfmt, "%I"))
+               show_am_pm = EINA_TRUE;  /* locale uses 12-hour time */
+            else
+              {
+                 char ampm[16];
+                 struct tm t24;
+                 memset(&t24, 0, sizeof(t24));
+                 t24.tm_hour = 13;
+                 ampm[0] = '\0';
+                 if (strftime(ampm, sizeof(ampm), "%p", &t24) > 0 && ampm[0] != '\0')
+                    show_am_pm = EINA_TRUE;
+                 else
+                    show_am_pm = EINA_FALSE;
+              }
+         }
+       elm_clock_show_am_pm_set(o, show_am_pm);
+    }
     elm_object_part_content_set(ol, ENTRANCE_EDJE_PART_CLOCK, o);
 
     /* uname */
