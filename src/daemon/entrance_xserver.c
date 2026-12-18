@@ -121,7 +121,7 @@ _xserver_started(void *data, int type EINA_UNUSED, void *event EINA_UNUSED)
     const long id = *(int *)data;
     PT("X server %ld started on %s seat%ld vt%d", id, _xservers[id]->display, id, _xservers[id]->vt);
     setenv("DISPLAY", _xservers[id]->display, 1);
-    if(!entrance_auto_login_enabled())
+    if(!entrance_autologin_enabled())
         _xservers[id]->start((int)id, _xservers[id]->display);
     return ECORE_CALLBACK_PASS_ON;
 }
@@ -163,7 +163,7 @@ entrance_xserver_shutdown(int id)
 }
 
 void
-entrance_xservers_shutdown()
+entrance_xservers_shutdown(void)
 {
    if(_xservers)
       free(_xservers);
