@@ -37,22 +37,22 @@ _entrance_server_add(void *data EINA_UNUSED, int type EINA_UNUSED, void *event E
         eev.event.xsessions.xsessions = entrance_desktop_list_get();
         entrance_event_send(&eev);
      }
-   if (entrance_config->custom_conf)
+   if (entrance_config->custom_config)
      {
         PT("Sending custom settings is enabled");
-        eev.type = ENTRANCE_EVENT_CONF_GUI;
-        eev.event.conf_gui.bg.path = entrance_config->bg.path;
-        eev.event.conf_gui.bg.group = entrance_config->bg.group;
-        eev.event.conf_gui.bg.random = entrance_config->bg.random;
-        eev.event.conf_gui.req_passwd = entrance_config->req_passwd;
-        eev.event.conf_gui.showlogin = entrance_config->showlogin;
-        eev.event.conf_gui.autoselect_last_user = entrance_config->autoselect_last_user;
-        eev.event.conf_gui.theme = entrance_config->theme;
+        eev.type = ENTRANCE_EVENT_CONFIG_GUI;
+        eev.event.config_gui.bg.path = entrance_config->bg.path;
+        eev.event.config_gui.bg.group = entrance_config->bg.group;
+        eev.event.config_gui.bg.random = entrance_config->bg.random;
+        eev.event.config_gui.require_password = entrance_config->require_password;
+        eev.event.config_gui.showlogin = entrance_config->showlogin;
+        eev.event.config_gui.autoselect_last_login = entrance_config->autoselect_last_login;
+        eev.event.config_gui.theme = entrance_config->theme;
         entrance_event_send(&eev);
      }
    PT("Sending users");
    eev.type = ENTRANCE_EVENT_USERS;
-   eev.event.users.users = entrance_history_get();
+   eev.event.users.logins = entrance_history_get();
    entrance_event_send(&eev);
    PT("Sending pools");
    eev.type = ENTRANCE_EVENT_POOLS;
