@@ -18,6 +18,6 @@ void entrance_connect_auth_send(const char *login,
                                 const char *session);
 void entrance_connect_action_send(unsigned char id);
 void *entrance_connect_auth_cb_add(Entrance_Connect_Auth_Cb func, void *data);
-void entrance_connect_auth_cb_del(void *list);
+void entrance_connect_auth_cb_del(void *auth);
 void entrance_connect_shutdown(void);
 #endif /* ENTRANCE_CONNECT_ */
