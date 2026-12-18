@@ -37,6 +37,6 @@ void entrance_xserver_shutdown(int id);
 /**
  * @brief Shutdown all X servers ( free array pointer, may have other usage later )
  */
-void entrance_xservers_shutdown();
+void entrance_xservers_shutdown(void);
 
 #endif /* ENTRANCE_XSERVER_H_ */
