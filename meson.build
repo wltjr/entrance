@@ -130,6 +130,14 @@ install_data(sources : 'data/users.conf',
              install_dir : join_paths(dir_syscfg, proj)
 )
 
+# Freedesktop standard action icon for Suspend. Most icon themes provide
+# system-shutdown and system-reboot but not system-suspend, so install a
+# fallback into hicolor which every theme inherits.
+install_data(sources : 'data/icons/system-suspend.svg',
+             install_dir : join_paths(dir_data, 'icons', 'hicolor',
+                                      'scalable', 'actions')
+)
+
 ##### subdirs
 subdir('src/bin')
 subdir('src/daemon')
