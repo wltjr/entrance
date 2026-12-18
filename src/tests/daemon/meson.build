@@ -5,9 +5,15 @@ test_incs = [inc, top_inc]
 test_sources = [
     '../../../src/daemon/entrance_session_utils.h',
     '../../../src/daemon/entrance_session_utils.c',
+    '../../../src/daemon/entrance_image.h',
+    '../../../src/daemon/entrance_image.c',
+    '../../../src/daemon/entrance_desktop.h',
+    '../../../src/daemon/entrance_desktop.c',
     'entrance_tests.h',
     'entrance_tests.c',
-    'entrance_session_tests.c'
+    'entrance_session_tests.c',
+    'entrance_image_tests.c',
+    'entrance_desktop_tests.c'
 ]
 
 if has_pam
@@ -28,4 +34,4 @@ entrance_tests = executable('entrance_tests',
     install             : false
 )
 
-test('unit tests', entrance_tests)
+test('unit tests', entrance_tests, timeout : 120)
