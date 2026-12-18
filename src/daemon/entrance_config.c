@@ -6,7 +6,7 @@
 #define ENTRANCE_CONFIG_KEY "config"
 
 static void _defaults_set(Entrance_Config *config);
-static void _conf_get(void);
+static void _config_get(void);
 static void _config_free(Entrance_Config *config);
 static Entrance_Config *_cache_get(void);
 
@@ -37,11 +37,11 @@ _defaults_set(Entrance_Config *config)
    config->xsessions = EINA_TRUE;
    config->autologin = EINA_FALSE;
    config->showlogin = EINA_TRUE;
-   config->custom_conf = EINA_FALSE;
-   config->req_passwd = EINA_TRUE;
-   config->autoselect_last_user = EINA_TRUE;
+   config->custom_config = EINA_FALSE;
+   config->require_password = EINA_TRUE;
+   config->autoselect_last_login = EINA_TRUE;
    config->bg.random = EINA_FALSE;
-   config->userlogin = eina_stringshare_add("mylogintouse");
+   config->autologin_login = eina_stringshare_add("mylogintouse");
    config->lockfile = eina_stringshare_add("/var/run/entrance.pid");
    config->logfile = eina_stringshare_add("/var/log/entrance.log");
    config->theme = eina_stringshare_add("default");
@@ -49,7 +49,7 @@ _defaults_set(Entrance_Config *config)
 
 
 static void
-_conf_get(void)
+_config_get(void)
 {
    Eet_File *ef;
    FILE *f;
@@ -116,7 +116,7 @@ _cache_get(void)
      {
         PT("Warning no configuration found! This should "
            "not happen, setting internal defaults.");
-        entrance_config_defaults_set(config);
+        entrance_config_defaults_set();
      }
 
    eet_close(file);
@@ -140,7 +140,7 @@ _config_free(Entrance_Config *config)
    eina_stringshare_del(config->command.shutdown);
    eina_stringshare_del(config->command.reboot);
    eina_stringshare_del(config->command.suspend);
-   eina_stringshare_del(config->userlogin);
+   eina_stringshare_del(config->autologin_login);
    eina_stringshare_del(config->lockfile);
    eina_stringshare_del(config->logfile);
    eina_stringshare_del(config->theme);
@@ -148,14 +148,14 @@ _config_free(Entrance_Config *config)
 }
 
 void
-entrance_config_defaults_set()
+entrance_config_defaults_set(void)
 {
    entrance_config = (Entrance_Config *) calloc(1, sizeof(Entrance_Config));
    _defaults_set(entrance_config);
 }
 
 void
-entrance_config_init()
+entrance_config_init(void)
 {
    Eet_Data_Descriptor *edd;
    Eet_Data_Descriptor_Class eddc;
@@ -184,7 +184,7 @@ entrance_config_init()
    EET_DATA_DESCRIPTOR_ADD_BASIC(edd, Entrance_Config, "numlock", numlock, EET_T_UCHAR);
    EET_DATA_DESCRIPTOR_ADD_BASIC(edd, Entrance_Config, "xsessions", xsessions, EET_T_UCHAR);
    EET_DATA_DESCRIPTOR_ADD_BASIC(edd, Entrance_Config, "autologin", autologin, EET_T_UCHAR);
-   EET_DATA_DESCRIPTOR_ADD_BASIC(edd, Entrance_Config, "userlogin", userlogin, EET_T_STRING);
+   EET_DATA_DESCRIPTOR_ADD_BASIC(edd, Entrance_Config, "userlogin", autologin_login, EET_T_STRING);
    EET_DATA_DESCRIPTOR_ADD_BASIC(edd, Entrance_Config, "showlogin", showlogin, EET_T_UCHAR);
    EET_DATA_DESCRIPTOR_ADD_BASIC(edd, Entrance_Config, "lockfile", lockfile, EET_T_STRING);
    EET_DATA_DESCRIPTOR_ADD_BASIC(edd, Entrance_Config, "logfile", logfile, EET_T_STRING);
@@ -193,26 +193,26 @@ entrance_config_init()
    EET_DATA_DESCRIPTOR_ADD_BASIC(edd, Entrance_Config, "background_group", bg.group, EET_T_STRING);
    EET_DATA_DESCRIPTOR_ADD_BASIC(edd, Entrance_Config, "background_random", bg.random, EET_T_UCHAR);
    EET_DATA_DESCRIPTOR_ADD_BASIC(edd, Entrance_Config, "virtual_keyboard", vkbd_enabled, EET_T_UCHAR);
-   EET_DATA_DESCRIPTOR_ADD_BASIC(edd, Entrance_Config, "custom_conf", custom_conf, EET_T_UCHAR);
-   EET_DATA_DESCRIPTOR_ADD_BASIC(edd, Entrance_Config, "start_user", start_user, EET_T_STRING);
-   EET_DATA_DESCRIPTOR_ADD_BASIC(edd, Entrance_Config, "require_password", req_passwd, EET_T_UCHAR);
-   EET_DATA_DESCRIPTOR_ADD_BASIC(edd, Entrance_Config, "autoselect_last_user", autoselect_last_user, EET_T_UCHAR);
+   EET_DATA_DESCRIPTOR_ADD_BASIC(edd, Entrance_Config, "custom_conf", custom_config, EET_T_UCHAR);
+   EET_DATA_DESCRIPTOR_ADD_BASIC(edd, Entrance_Config, "start_user", start_login, EET_T_STRING);
+   EET_DATA_DESCRIPTOR_ADD_BASIC(edd, Entrance_Config, "require_password", require_password, EET_T_UCHAR);
+   EET_DATA_DESCRIPTOR_ADD_BASIC(edd, Entrance_Config, "autoselect_last_user", autoselect_last_login, EET_T_UCHAR);
    _entrance_config_descriptor = edd;
 
    if (stat( PACKAGE_CACHE"/"ENTRANCE_CONFIG_CACHE_FILE, &cache) == -1)
-     _conf_get();
+     _config_get();
    else
      {
        int stat_cache = stat(SYSTEM_CONFIG_DIR"/entrance/"ENTRANCE_CONFIG_FILE, &conf);
        if (stat_cache == 0 && cache.st_mtime < conf.st_mtime)
-         _conf_get();
+         _config_get();
      }
    entrance_config = _cache_get();
 }
 
 
 void
-entrance_config_shutdown()
+entrance_config_shutdown(void)
 {
    _config_free(entrance_config);
    eet_data_descriptor_free(_entrance_config_descriptor);
