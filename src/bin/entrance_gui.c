@@ -1,9 +1,10 @@
+#include <time.h>
 #include <langinfo.h>
 #include <locale.h>
 #include <string.h>
-#include <time.h>
 #include <sys/utsname.h>
 
+#include <Ecore.h>
 #include <Ecore_X.h>
 
 #include "entrance_client.h"
@@ -21,6 +22,8 @@ enum {
 typedef struct Entrance_Gui_
 {
    Evas_Object *win;
+   Evas_Object *clock;
+   Ecore_Timer *time_timer;
    Eina_List *screens;
    Eina_List *xsessions;
    Eina_List *users;
@@ -81,6 +84,8 @@ static void _entrance_gui_action_clicked_cb(void *data EINA_UNUSED,
                                             Evas_Object *obj EINA_UNUSED,
                                             void *event_info);
 static void _entrance_gui_image_list_del(Eina_List *images);
+static void _entrance_gui_time_update(Evas_Object *layout);
+static Eina_Bool _entrance_gui_time_update_cb(void *data);
 static void _entrance_gui_login_form(Entrance_Screen *screen, Evas_Object *obj);
 static void _entrance_gui_update(void);
 static void _entrance_gui_users_populate(void);
@@ -172,14 +177,48 @@ _entrance_gui_image_list_del(Eina_List *images)
 }
 
 static void
+_entrance_gui_time_update(Evas_Object *layout)
+{
+   time_t t;
+   struct tm local_tm;
+   struct tm tm;
+   char date[128];
+   const char *fmt;
+
+   if (!layout)
+     return;
+
+   t = time(NULL);
+   tm = *localtime_r(&t, &local_tm);
+
+   /* Let the theme choose the date format. "%x" is the locale's preferred
+    * short representation and avoids clipping for long month names. */
+   fmt = edje_object_data_get(elm_layout_edje_get(layout), "date_format");
+   if (!fmt || !*fmt)
+     fmt = "%x";
+   if (strftime(date, sizeof(date), fmt, &tm) == 0)
+     snprintf(date, sizeof(date), "%04d-%02d-%02d",
+              tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday);
+   elm_object_part_text_set(layout, ENTRANCE_EDJE_PART_DATE, date);
+
+   /* elm_clock has its own tick, but set the time here as well so the
+    * displayed time and date always come from the same sample. */
+   if (_gui && _gui->clock)
+     elm_clock_time_set(_gui->clock, tm.tm_hour, tm.tm_min, tm.tm_sec);
+}
+
+static Eina_Bool
+_entrance_gui_time_update_cb(void *data)
+{
+   _entrance_gui_time_update(data);
+   return ECORE_CALLBACK_RENEW;
+}
+
+static void
 _entrance_gui_login_form(Entrance_Screen *screen, Evas_Object *obj)
 {
     Evas_Object *o;
     Evas_Object *ol;
-    time_t t;
-    struct tm local_tm;
-    struct tm tm;
-    char date[64];
     char version[64];
     struct utsname uname_str;
     const char *logo_path;
@@ -187,12 +226,6 @@ _entrance_gui_login_form(Entrance_Screen *screen, Evas_Object *obj)
     ol = entrance_gui_theme_get(_gui->win, ENTRANCE_EDJE_GROUP_ENTRANCE);
     screen->edj = ol;
     elm_object_part_content_set(obj, ENTRANCE_EDJE_PART_SCREEN, ol);
-
-    /* date */
-    t = time(0);
-    tm = *localtime_r(&t, &local_tm);
-    strftime(date,64,"%B %d, %Y",&tm);
-    elm_object_part_text_set(ol, ENTRANCE_EDJE_PART_DATE, date);
 
     /* clock */
     o = elm_clock_add(ol);
@@ -226,6 +259,12 @@ _entrance_gui_login_form(Entrance_Screen *screen, Evas_Object *obj)
        elm_clock_show_am_pm_set(o, show_am_pm);
     }
     elm_object_part_content_set(ol, ENTRANCE_EDJE_PART_CLOCK, o);
+    _gui->clock = o;
+
+    /* date + clock, refreshed every minute so midnight/day changes are
+     * reflected without restarting the greeter. */
+    _entrance_gui_time_update(ol);
+    _gui->time_timer = ecore_timer_add(60.0, _entrance_gui_time_update_cb, ol);
 
     /* uname */
     if(uname(&uname_str)==0)
@@ -269,6 +308,12 @@ _entrance_gui_login_form(Entrance_Screen *screen, Evas_Object *obj)
     if (!o)
     {
         /* Failed to create login, cleanup screen */
+        if (_gui->time_timer)
+          {
+             ecore_timer_del(_gui->time_timer);
+             _gui->time_timer = NULL;
+          }
+        _gui->clock = NULL;
         evas_object_del(screen->transition);
         evas_object_del(screen->edj);
         free(screen);
@@ -290,6 +335,13 @@ entrance_gui_shutdown(void)
    PT("Gui shutdown");
    if (!_gui)
       return;
+
+    if (_gui->time_timer)
+      {
+         ecore_timer_del(_gui->time_timer);
+         _gui->time_timer = NULL;
+      }
+    _gui->clock = NULL;
 
     evas_object_del(_gui->win);
     EINA_LIST_FREE(_gui->screens, screen)
