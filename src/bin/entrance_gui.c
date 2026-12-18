@@ -221,7 +221,6 @@ _entrance_gui_login_form(Entrance_Screen *screen, Evas_Object *obj)
     o = elm_clock_add(ol);
     {
        Eina_Bool show_am_pm = EINA_TRUE;
-       const char *lc_time = setlocale(LC_TIME, NULL);
        const char *tfmt = nl_langinfo(T_FMT);
        if (tfmt)
          {
