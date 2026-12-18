@@ -213,9 +213,10 @@ collections {
                align: 0 1;
                color: TEXT_COLOR;
                rel1.relative: 0 1;
+               rel1.offset: OFFSET 0;
                rel2.offset: 0 16;
                max: 0 0;
-               min: 280 32;
+               min: 400 32;
                text {
                     size: 16;
                }
