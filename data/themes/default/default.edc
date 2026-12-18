@@ -71,6 +71,12 @@ collections {
    group {
       name : ENTRANCE_EDJE_GROUP_ENTRANCE;
 
+      data {
+         /* Locale-aware short date (e.g. 17/12/2026 in fr_FR). Themes can
+          * override this if their layout has room for a longer format. */
+         item: "date_format" "%x";
+      }
+
       parts {
          text {
             name: ENTRANCE_EDJE_PART_DATE;
@@ -96,7 +102,7 @@ collections {
             description {
                state: "default" 0.5;
                inherit: "default" 0.0;
-               rel1.offset: -25 0;
+               rel1.offset: OFFSET 0;
                 map {
                     rotation.z: 0;
                 }
