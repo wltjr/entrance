@@ -1,4 +1,4 @@
-#include <pwd.h>
+#include <stdio.h>
 
 #include "entrance_tests.h"
 #include "../../../src/daemon/entrance_session_utils.h"
@@ -6,7 +6,7 @@
 
 START_TEST(entrance_session_test_shell_set_unset)
 {
-    static char name[] = "ubuntu";
+    static char name[] = "user";
     static char shell[] = {0};
     struct passwd pwd;
 
@@ -17,6 +17,8 @@ START_TEST(entrance_session_test_shell_set_unset)
     pwd.pw_uid = 1000;
     pwd.pw_shell = shell;
     entrance_session_shell_set(&pwd);
+    ck_assert_ptr_ne(pwd.pw_shell, NULL);
+    ck_assert(pwd.pw_shell[0] != '\0');
 }
 END_TEST
 
@@ -49,11 +51,31 @@ START_TEST(entrance_session_test_userid_set_good)
 
     PT("Test set user id valid");
 
-    // ensure user can write to coverage files, otherwise, whats the point?
-    system("chown -R ubuntu:ubuntu src/tests/daemon/entrance_tests.p/");
-
-    result = getpwnam_r("ubuntu", &pwd_buf, buf, sizeof(buf), &pwd);
+    result = getpwnam_r(entrance_test_user(), &pwd_buf, buf, sizeof(buf), &pwd);
     ck_assert_int_eq(result, 0);
+    ck_assert_ptr_ne(pwd, NULL);
+
+    /* initgroups needs root. As the invoking user this must be refused. */
+    if (geteuid() != 0)
+      {
+         PT("unprivileged, setuid for %s is refused", pwd->pw_name);
+         result = entrance_session_userid_set(pwd);
+         ck_assert_int_eq(result, 1);
+         return;
+      }
+
+    /* ensure that user can write coverage files after setuid */
+    {
+       char cmd[128];
+       int n;
+
+       n = snprintf(cmd, sizeof(cmd),
+                    "chown -R %u:%u src/tests/daemon/entrance_tests.p/",
+                    (unsigned)pwd->pw_uid, (unsigned)pwd->pw_gid);
+       ck_assert_int_gt(n, 0);
+       ck_assert_int_lt(n, (int)sizeof(cmd));
+       system(cmd);
+    }
     result = entrance_session_userid_set(pwd);
     ck_assert_int_eq(result, 0);
 }
