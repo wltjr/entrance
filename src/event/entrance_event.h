@@ -6,7 +6,7 @@ typedef enum Entrance_Event_Type_
    ENTRANCE_EVENT_ACTIONS,
    ENTRANCE_EVENT_ACTION,
    ENTRANCE_EVENT_AUTH,
-   ENTRANCE_EVENT_CONF_GUI,
+   ENTRANCE_EVENT_CONFIG_GUI,
    ENTRANCE_EVENT_PID,
    ENTRANCE_EVENT_POOLS,
    ENTRANCE_EVENT_STATUS,
@@ -40,7 +40,7 @@ typedef struct Entrance_Auth_Event_
    const char *session;
 } Entrance_Auth_Event;
 
-typedef struct Entrance_Conf_Gui_Event_
+typedef struct Entrance_Config_Gui_Event_
 {
    Eina_Bool enabled;
    const char *theme;
@@ -50,11 +50,11 @@ typedef struct Entrance_Conf_Gui_Event_
         const char *path;
         Eina_Bool random;
      } bg;
-   Eina_Bool req_passwd;
+   Eina_Bool require_password;
    Eina_Bool showlogin;
    Eina_Bool vkbd_enabled;
-   Eina_Bool autoselect_last_user;
-} Entrance_Conf_Gui_Event;
+   Eina_Bool autoselect_last_login;
+} Entrance_Config_Gui_Event;
 
 typedef struct Entrance_Image_
 {
@@ -94,7 +94,7 @@ typedef struct Entrance_Status_Event_
 
 typedef struct Entrance_Users_Event_
 {
-   Eina_List *users;
+   Eina_List *logins;
 } Entrance_Users_Event;
 
 typedef struct Entrance_Xsession_
@@ -118,8 +118,8 @@ typedef struct Entrance_Event_
         Entrance_Action_Event action;
         Entrance_Actions_Event actions;
         Entrance_Auth_Event auth;
-        Entrance_Conf_Gui_Event conf_gui;
-        Entrance_Login conf_user;
+        Entrance_Config_Gui_Event config_gui;
+        Entrance_Login login;
         Entrance_Pid_Event pid;
         Entrance_Pools pools;
         Entrance_Status_Event status;
@@ -132,5 +132,5 @@ void entrance_event_init(Eet_Read_Cb func_read_cb, Eet_Write_Cb func_write_cb, v
 void entrance_event_shutdown(void);
 void entrance_event_send(const Entrance_Event *data);
 void entrance_event_received(const void *data, size_t size);
-Eet_Data_Descriptor *entrance_event_user_dd(void);
+Eet_Data_Descriptor *entrance_event_login_dd(void);
 #endif /* ENTRANCE_EVENT_ */
