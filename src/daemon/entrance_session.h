@@ -35,18 +35,18 @@ void entrance_session_shutdown(int id);
 /**
  * @brief Shutdown all sessions ( free array pointer, may have other usage later )
  */
-void entrance_sessions_shutdown();
+void entrance_sessions_shutdown(void);
 
 /**
  * @brief Authenticate a login session
  *
  * @param id of session in array, index value for now, could be seat id later
  * @param login user login name
- * @param pwd user password
+ * @param password password
  *
  * @return Eina_Bool true on successful login, false if it fails
  */
-Eina_Bool entrance_session_authenticate(int id, const char *login, const char *pwd);
+Eina_Bool entrance_session_authenticate(int id, const char *login, const char *password);
 
 /**
  * @brief Start a x11 or wayland desktop shell login session

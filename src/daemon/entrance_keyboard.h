@@ -4,6 +4,6 @@
 /**
  * @brief Initializes keyboard from config, controls caps lock and num lock
  */
-void entrance_keyboard_init();
+void entrance_keyboard_init(void);
 
 #endif /* ENTRANCE_KEYBOARD_H_ */

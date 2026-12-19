@@ -100,7 +100,7 @@ becomes more well defined.
   - [x] User history and pretty much all of history
   - [x] Look over user icon/background
   - [x] Split desktop and session code in entrance_sessions
-  - [ ] Name uniformity on user/login/conf functions, vars etc.
+  - [x] Name uniformity on user/login/conf functions, vars etc.
 - [x] max tries, need to uncomment code and check it works with theme/UI?
 - [ ] &#177; [logind integration](#logindelogind-aka-systemd)
   - [x] Multi-seat awareness (xserver/client per seat on start)

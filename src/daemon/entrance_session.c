@@ -361,7 +361,7 @@ entrance_session_shutdown(int id)
 }
 
 void
-entrance_sessions_shutdown()
+entrance_sessions_shutdown(void)
 {
     entrance_desktop_shutdown();
 
@@ -371,7 +371,7 @@ entrance_sessions_shutdown()
 }
 
 Eina_Bool
-entrance_session_authenticate(int id, const char *login, const char *passwd)
+entrance_session_authenticate(int id, const char *login, const char *password)
 {
    Eina_Bool auth;
    _sessions[id]->login = strdup(login);
@@ -382,7 +382,7 @@ entrance_session_authenticate(int id, const char *login, const char *passwd)
 
     snprintf(tty_name, sizeof(tty_name), "tty%u", _sessions[id]->vt);
     entrance_pam_start(id, PACKAGE, tty_name, login);
-    auth = !!(!entrance_pam_passwd_set(id, passwd) &&
+    auth = !!(!entrance_pam_password_set(id, password) &&
               !entrance_pam_authenticate(id));
 #else
    char *enc, *v;
@@ -403,10 +403,10 @@ entrance_session_authenticate(int id, const char *login, const char *passwd)
      v = pwd->pw_passwd;
    if(!v || *v == '\0')
      return EINA_TRUE;
-   enc = crypt(passwd, v);
+   enc = crypt(password, v);
    auth = !strcmp(enc, v);
 #endif
-   eina_stringshare_del(passwd);
+   eina_stringshare_del(password);
    return auth;
 }
 
@@ -420,23 +420,23 @@ _entrance_session_session_open(int id)
    static struct passwd pwd_buf;
    static char buf[4096];
    struct passwd *pwd = NULL;
-   const char *user;
+   const char *login;
    int result;
 
 #ifdef HAVE_PAM
-   user = entrance_pam_item_get(id, ENTRANCE_PAM_ITEM_USER);
-   if (user)
+   login = entrance_pam_item_get(id, ENTRANCE_PAM_ITEM_USER);
+   if (login)
      {
-       result = getpwnam_r(user, &pwd_buf, buf, sizeof(buf), &pwd);
+       result = getpwnam_r(login, &pwd_buf, buf, sizeof(buf), &pwd);
        if (result == 0 && pwd)
          return pwd;
      }
    return NULL;
 #else
-   user = entrance_session_login_get(id);
-   if (user)
+   login = entrance_session_login_get(id);
+   if (login)
      {
-       result = getpwnam_r(user, &pwd_buf, buf, sizeof(buf), &pwd);
+       result = getpwnam_r(login, &pwd_buf, buf, sizeof(buf), &pwd);
        if (result == 0 && pwd)
          return pwd;
      }
@@ -466,8 +466,8 @@ entrance_session_login(int id, const char *session, Eina_Bool history)
         PT("Error !!! No command to launch, can't open a session :'(");
         return EINA_FALSE;
      }
-   if(!_sessions[id]->login && entrance_auto_login_enabled())
-     _sessions[id]->login = strdup(entrance_config->userlogin);
+   if(!_sessions[id]->login && entrance_autologin_enabled())
+     _sessions[id]->login = strdup(entrance_config->autologin_login);
    PT("launching session %s for user %s", cmd, _sessions[id]->login);
    
    Eina_Bool is_wayland = entrance_desktop_is_wayland(session);

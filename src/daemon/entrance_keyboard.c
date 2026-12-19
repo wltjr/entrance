@@ -3,10 +3,10 @@
 #include "entrance.h"
 
 static char * _entrance_keyboard_atom_name_get(xcb_get_atom_name_cookie_t cookie);
-static void _entrance_keyboard_connect();
-static void _entrance_keyboard_disconnect();
-static void _entrance_keyboard_indicator_masks_set();
-static void _entrance_keyboard_update();
+static void _entrance_keyboard_connect(void);
+static void _entrance_keyboard_disconnect(void);
+static void _entrance_keyboard_indicator_masks_set(void);
+static void _entrance_keyboard_update(void);
 static uint8_t _entrance_keyboard_indicator_mask_get(uint8_t i);
 
 uint8_t _mask_capslock = 0;
@@ -38,7 +38,7 @@ _entrance_keyboard_atom_name_get(xcb_get_atom_name_cookie_t cookie)
 }
 
 static void
-_entrance_keyboard_connect()
+_entrance_keyboard_connect(void)
 {
     xcb_xkb_use_extension_cookie_t cookie;
     xcb_generic_error_t *error = NULL;
@@ -65,7 +65,7 @@ _entrance_keyboard_connect()
 }
 
 static void
-_entrance_keyboard_disconnect()
+_entrance_keyboard_disconnect(void)
 {
     xcb_disconnect(_xcb_connection);
     _xcb_connection = NULL;
@@ -98,7 +98,7 @@ _entrance_keyboard_indicator_mask_get(uint8_t i)
 }
 
 static void 
-_entrance_keyboard_indicator_masks_set()
+_entrance_keyboard_indicator_masks_set(void)
 {
     int indicators;
     const void *buffer;
@@ -152,7 +152,7 @@ _entrance_keyboard_indicator_masks_set()
 }
 
 static void
-_entrance_keyboard_update()
+_entrance_keyboard_update(void)
 {
     uint8_t mask_cur;
     uint8_t mask_full;
@@ -174,7 +174,7 @@ _entrance_keyboard_update()
         PT("failed to update state, error %d", error->error_code);
 }
 
-void entrance_keyboard_init()
+void entrance_keyboard_init(void)
 {
     _entrance_keyboard_connect();
 

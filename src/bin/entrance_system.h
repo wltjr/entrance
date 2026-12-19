@@ -23,6 +23,6 @@ const char *entrance_system_logo_get(void);
 /**
  * @brief Shutdown system, free memory
  */
-void entrance_system_shutdown();
+void entrance_system_shutdown(void);
 
 #endif /* ENTRANCE_SYSTEM_H_ */

@@ -3,7 +3,7 @@
 
 static Eina_List *_entrance_image_readdir(const char *path);
 static Eina_List *_entrance_image_get(Eina_List *src);
-static char *_entrance_image_homedir_get(const char *usr);
+static char *_entrance_image_homedir_get(const char *login);
 
 static Eina_List *
 _entrance_image_readdir(const char *path)
@@ -44,7 +44,7 @@ _entrance_image_get(Eina_List *src)
 }
 
 static char *
-_entrance_image_homedir_get(const char *usr)
+_entrance_image_homedir_get(const char *login)
 {
    struct passwd pwd_buf;
    struct passwd *pw = NULL;
@@ -52,10 +52,10 @@ _entrance_image_homedir_get(const char *usr)
    char *name;
    int result;
 
-   if (!usr)
+   if (!login)
      return NULL;
 
-   result = getpwnam_r(usr, &pwd_buf, buf, sizeof(buf), &pw);
+   result = getpwnam_r(login, &pwd_buf, buf, sizeof(buf), &pw);
    if (result != 0 || !pw)
      return NULL;
    name = pw->pw_dir;
@@ -77,24 +77,24 @@ Eina_List *
 }
 
 Eina_List *
-entrance_image_user_icons(const char *username)
+entrance_image_user_icons(const char *login)
 {
    char path[PATH_MAX];
    char *homedir;
 
-   homedir = _entrance_image_homedir_get(username);
+   homedir = _entrance_image_homedir_get(login);
    if (!homedir) return NULL;
    snprintf(path, sizeof(path),"%s/.config/entrance/icons/", homedir);
    return _entrance_image_get(_entrance_image_readdir(path));
 }
 
 Eina_List *
-entrance_image_user_backgrounds(const char *username)
+entrance_image_user_backgrounds(const char *login)
 {
    char path[PATH_MAX];
    char  *homedir;
 
-   homedir = _entrance_image_homedir_get(username);
+   homedir = _entrance_image_homedir_get(login);
    if (!homedir) return NULL;
    snprintf(path, sizeof(path),"%s/.config/entrance/backgrounds/", homedir);
    return _entrance_image_get(_entrance_image_readdir(path));

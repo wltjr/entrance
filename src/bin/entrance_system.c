@@ -6,7 +6,7 @@
 /**
  * Detect distro from /etc/os-release
  */
-static void _entrance_system_distro_detect();
+static void _entrance_system_distro_detect(void);
 
 /**
  * @brief Validate icon filename

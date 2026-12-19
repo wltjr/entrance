@@ -1,10 +1,10 @@
 #include "entrance_tests.h"
 #include "../../../src/daemon/entrance_pam.h"
 
-static const char *_user_good = "ubuntu";
-static const char *_user_bad = "stranger";
-static const char *_passwd_good = "ubuntu";
-static const char *_passwd_bad = "badpw";
+static const char *_login_good = "ubuntu";
+static const char *_login_bad = "stranger";
+static const char *_password_good = "ubuntu";
+static const char *_password_bad = "badpw";
 
 static const char *_service = "entrance";
 static const char *_tty = "vt7";
@@ -30,11 +30,11 @@ START_TEST(entrance_pam_test_user_bad)
     entrance_pams_init(count);
 
     /* test unknown user */
-    result = entrance_pam_start(id, _service, _tty, _user_bad);
+    result = entrance_pam_start(id, _service, _tty, _login_bad);
     ck_assert_int_eq(result, 0);
 
     /* test auth fail */
-    result = entrance_pam_passwd_set(id, _passwd_bad);
+    result = entrance_pam_password_set(id, _password_bad);
     ck_assert_int_eq(result, 0);
     result = entrance_pam_authenticate(id);
     ck_assert_int_eq(result, 1);
@@ -55,11 +55,11 @@ START_TEST(entrance_pam_test_user_good)
     entrance_pams_init(count);
 
     /* test known user */
-    result = entrance_pam_start(id, _service, _tty, _user_good);
+    result = entrance_pam_start(id, _service, _tty, _login_good);
     ck_assert_int_eq(result, 0);
 
     /* test known auth success */
-    result = entrance_pam_passwd_set(id, _passwd_good);
+    result = entrance_pam_password_set(id, _password_good);
     ck_assert_int_eq(result, 0);
     result = entrance_pam_authenticate(id);
     ck_assert_int_eq(result, 0);
@@ -88,7 +88,7 @@ START_TEST(entrance_pam_test_user_nobody)
     ck_assert_int_eq(result, 0);
 
     /* test auth error */
-    result = entrance_pam_passwd_set(id, _passwd_good);
+    result = entrance_pam_password_set(id, _password_good);
     ck_assert_int_eq(result, 0);
     result = entrance_pam_authenticate(id);
     ck_assert_int_eq(result, 1);
@@ -109,7 +109,7 @@ START_TEST(entrance_pam_test_env_set_error)
     entrance_pams_init(count);
 
     /* test set item silent error */
-    result = entrance_pam_start(id, _service, _tty, _user_good);
+    result = entrance_pam_start(id, _service, _tty, _login_good);
     ck_assert_int_eq(result, 0);
     result = entrance_pam_end(id);
     ck_assert_int_eq(result, 0);
@@ -130,7 +130,7 @@ START_TEST(entrance_pam_test_item_get_error)
     entrance_pams_init(count);
 
     /* test get item error nothing set */
-    result = entrance_pam_start(id, _service, _tty, _user_good);
+    result = entrance_pam_start(id, _service, _tty, _login_good);
     ck_assert_int_eq(result, 0);
     result = entrance_pam_end(id);
     ck_assert_int_eq(result, 0);
@@ -151,11 +151,11 @@ START_TEST(entrance_pam_test_item_set_error)
     entrance_pams_init(count);
 
     /* test set item silent error */
-    result = entrance_pam_start(id, _service, _tty, _user_good);
+    result = entrance_pam_start(id, _service, _tty, _login_good);
     ck_assert_int_eq(result, 0);
     result = entrance_pam_end(id);
     ck_assert_int_eq(result, 0);
-    result = entrance_pam_item_set(id, ENTRANCE_PAM_ITEM_RUSER, _user_good);
+    result = entrance_pam_item_set(id, ENTRANCE_PAM_ITEM_RUSER, _login_good);
     ck_assert_int_eq(result, 1);
 
     _entrance_pam_cleanup(id);

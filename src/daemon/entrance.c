@@ -30,34 +30,34 @@ static Eina_Bool _entrance_client_error(void *data EINA_UNUSED, int type EINA_UN
 static Eina_Bool _entrance_client_data(void *data EINA_UNUSED, int type EINA_UNUSED, void *event);
 static Eina_Bool _entrance_client_del(void *data, int type EINA_UNUSED, void *event);
 static Eina_Bool _entrance_lock_create(int pid);
-static Eina_Bool _entrance_lock_get();
-static Eina_Bool _open_log();
-static pid_t * _entrance_xservers_init();
+static Eina_Bool _entrance_lock_get(void);
+static Eina_Bool _open_log(void);
+static pid_t * _entrance_xservers_init(void);
 static pid_t _entrance_xserver_start(int id);
 static void _entrance_autologin_lock_del(void);
 static void _entrance_autologin_lock_set(void);
 static void _entrance_client_handlers_del(int id);
 static void _entrance_client_log_msg(void *event, int level);
 static void _entrance_clients_init(int count);
-static void _entrance_clients_shutdown();
+static void _entrance_clients_shutdown(void);
 static void _entrance_kill_and_wait(const char *desc, pid_t pid);
-static void _entrance_lock_remove();
+static void _entrance_lock_remove(void);
 #ifdef HAVE_LOGIND
 static void _entrance_logind_monitor_cb(void *data EINA_UNUSED);
 #endif
 static void _entrance_session_wait(int id);
 static void _entrance_start_client(int id, const char *display);
-static void _entrance_uid_gid_init();
-static void _entrance_xservers_shutdown();
+static void _entrance_uid_gid_init(void);
+static void _entrance_xservers_shutdown(void);
 static void _signal_cb(int sig);
 static void _signal_log(int sig EINA_UNUSED);
 
-static Eina_Bool _entrance_auto_login = EINA_FALSE;
+static Eina_Bool _entrance_autologin = EINA_FALSE;
 static Eina_Bool _xephyr = 0;
 static Entrance_Client **_entrance_clients = NULL;
 
 static char *_entrance_home_path = NULL;
-static const char *_entrance_user = NULL;
+static const char *_entrance_start_login = NULL;
 static int _entrance_seat_count = 1;
 static int _entrance_signal = 0;
 static gid_t _entrance_gid = 0;
@@ -118,7 +118,7 @@ _entrance_autologin_lock_set(void)
     else
     {
         PT("Failed to create lock for autologin");
-        _entrance_auto_login = EINA_FALSE;
+        _entrance_autologin = EINA_FALSE;
     }
 }
 
@@ -225,7 +225,7 @@ _entrance_clients_init(int count)
 }
 
 static void
-_entrance_clients_shutdown()
+_entrance_clients_shutdown(void)
 {
     if(_entrance_clients)
     {
@@ -371,7 +371,7 @@ _entrance_start_client(int id, const char *display)
                 "export HOME='%s'; export USER='%s';"
                 "export LD_LIBRARY_PATH='"PACKAGE_LIB_DIR"';%s "
                 PACKAGE_BIN_DIR"/entrance_client -d '%s' -t '%s' -g %d -u %d -i %d -p %d",
-                home_path, _entrance_user, entrance_config->command.session_login ? entrance_config->command.session_login : "",
+                home_path, _entrance_start_login, entrance_config->command.session_login ? entrance_config->command.session_login : "",
                 display, entrance_config->theme,
                 _entrance_gid,_entrance_uid, id, entrance_config->port);
        PT("Exec entrance_client: %s", buf);
@@ -393,7 +393,7 @@ _entrance_start_client(int id, const char *display)
 }
 
 static void
-_entrance_uid_gid_init()
+_entrance_uid_gid_init(void)
 {
    struct passwd pwd_buf;
    struct passwd *pwd = NULL;
@@ -401,28 +401,28 @@ _entrance_uid_gid_init()
    char buf[4096];
    int result;
 
-   if (entrance_config->start_user
-       && entrance_config->start_user[0])
+   if (entrance_config->start_login
+       && entrance_config->start_login[0])
      {
-       result = getpwnam_r(entrance_config->start_user, &pwd_buf, buf, sizeof(buf), &pwd);
+       result = getpwnam_r(entrance_config->start_login, &pwd_buf, buf, sizeof(buf), &pwd);
        if (result != 0 || !pwd)
          pwd = NULL;
      }
    if (!pwd)
      {
        PT("The given user %s, is not valid."
-          "Falling back to nobody", entrance_config->start_user);
+          "Falling back to nobody", entrance_config->start_login);
        result = getpwnam_r("nobody", &pwd_buf, buf, sizeof(buf), &pwd);
        if (result != 0 || !pwd)
          {
            PT("Critical: Cannot get nobody user information");
            return;
          }
-       _entrance_user = "nobody";
+       _entrance_start_login = "nobody";
      }
    else
-     _entrance_user = entrance_config->start_user;
-   PT("running under user : %s",_entrance_user);
+     _entrance_start_login = entrance_config->start_login;
+   PT("running under user : %s",_entrance_start_login);
    _entrance_gid = pwd->pw_gid;
    _entrance_uid = pwd->pw_uid;
    if (!pwd->pw_dir ||
@@ -461,7 +461,7 @@ _entrance_uid_gid_init()
 }
 
 static pid_t *
-_entrance_xservers_init()
+_entrance_xservers_init(void)
 {
     pid_t *pids;
 #ifdef HAVE_LOGIND
@@ -546,7 +546,7 @@ _entrance_lock_create(int pid)
 }
 
 static Eina_Bool
-_entrance_lock_get()
+_entrance_lock_get(void)
 {
    FILE *f;
    char buf[128];
@@ -599,7 +599,7 @@ _entrance_lock_get()
 }
 
 static void
-_entrance_xservers_shutdown()
+_entrance_xservers_shutdown(void)
 {
     if (_entrance_xserver_pids)
     {
@@ -622,7 +622,7 @@ _entrance_xservers_shutdown()
 }
 
 static Eina_Bool
-_open_log()
+_open_log(void)
 {
    FILE *elog;
    elog = fopen(entrance_config->logfile, "a");
@@ -642,7 +642,7 @@ _open_log()
 }
 
 static void
-_entrance_lock_remove()
+_entrance_lock_remove(void)
 {
    if(remove(entrance_config->lockfile)== -1)
      PT("Could not remove lockfile");
@@ -685,9 +685,9 @@ _signal_log(int sig EINA_UNUSED)
    _open_log();
 }
 
-Eina_Bool entrance_auto_login_enabled()
+Eina_Bool entrance_autologin_enabled(void)
 {
-  return _entrance_auto_login;
+  return _entrance_autologin;
 }
 
 void
@@ -709,7 +709,7 @@ entrance_client_pid_set(int id, pid_t pid)
 }
 
 void
-entrance_close_log()
+entrance_close_log(void)
 {
   fclose(stderr);
   fclose(stdout);
@@ -780,7 +780,7 @@ main (int argc, char ** argv)
      }
 
 
-   _entrance_auto_login = entrance_config->autologin;
+   _entrance_autologin = entrance_config->autologin;
 
    if (!_entrance_lock_get())
         exit(1);
@@ -811,7 +811,7 @@ main (int argc, char ** argv)
 
    PT("entrance init");
 
-   if(_entrance_auto_login)
+   if(_entrance_autologin)
      _entrance_autologin_lock_set();
    else
      _entrance_uid_gid_init();
@@ -845,7 +845,7 @@ main (int argc, char ** argv)
 
    PT("history init");
    entrance_history_init();
-   if (_entrance_auto_login && _entrance_autologin_lock_get())
+   if (_entrance_autologin && _entrance_autologin_lock_get())
      {
         PT("autologin init");
         xcb_connection_t *disp = NULL;
@@ -854,7 +854,7 @@ main (int argc, char ** argv)
         PT("pam init");
         char tty_name[16];
         snprintf(tty_name, sizeof(tty_name), "tty%u", entrance_config->command.vtnr);
-        entrance_pam_start(0, "entrance-autologin", tty_name, entrance_config->userlogin);
+        entrance_pam_start(0, "entrance-autologin", tty_name, entrance_config->autologin_login);
 #endif
         PT("login user");
         entrance_session_start(0,
@@ -870,7 +870,7 @@ main (int argc, char ** argv)
  
         if(!_entrance_signal)
           {
-             _entrance_auto_login = EINA_FALSE;
+             _entrance_autologin = EINA_FALSE;
              _entrance_uid_gid_init();
              _entrance_start_client(0, entrance_config->command.xdisplay);
           }

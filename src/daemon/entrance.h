@@ -39,19 +39,19 @@ do                                           \
    EINA_LOG_DOM_INFO(_entrance_log, f, ##x); \
 } while (0)
 
-Eina_Bool entrance_auto_login_enabled();
-void entrance_close_log();
+Eina_Bool entrance_autologin_enabled(void);
+void entrance_close_log(void);
 
 #ifdef DEBUG
 /**
  * @brief Proto stub, defined in gcc
  */
-void __gcov_dump();
+void __gcov_dump(void);
 
 /**
  * @brief Proto stub, defined in gcc
  */
-void __gcov_reset();
+void __gcov_reset(void);
 #endif
 
 /**

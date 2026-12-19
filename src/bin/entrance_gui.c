@@ -17,7 +17,7 @@ typedef struct Entrance_Gui_
    Ecore_Timer *time_timer;
    Eina_List *screens;
    Eina_List *xsessions;
-   Eina_List *users;
+   Eina_List *logins;
    Eina_List *actions;
    Eina_List *background_pool;
    Eina_List *icon_pool;
@@ -33,12 +33,12 @@ typedef struct Entrance_Gui_
         const char *path;
         const char *group;
         Eina_Bool random;
-     } conf_bg;
+     } config_bg;
    Eina_Bool bg_changed;
-   Eina_Bool req_passwd : 1;
+   Eina_Bool require_password : 1;
    Eina_Bool showlogin : 1;
    Eina_Bool vkbd_enabled : 1;
-   Eina_Bool autoselect_last_user : 1;
+   Eina_Bool autoselect_last_login : 1;
 
 } Entrance_Gui;
 
@@ -53,24 +53,24 @@ typedef struct Entrance_Screen_
 static char *_entrance_gui_action_text_get(void *data,
                                            Evas_Object *obj EINA_UNUSED,
                                            const char *part EINA_UNUSED);
-static char *_entrance_gui_user_text_get(void *data,
+static char *_entrance_gui_login_text_get(void *data,
                                          Evas_Object *obj EINA_UNUSED,
                                          const char *part);
 static const char *_entrance_gui_action_label_get(const char *label);
-static const char *_entrance_gui_background_random_get(const char *username);
+static const char *_entrance_gui_background_random_get(const char *login);
 static Evas_Object *_entrance_gui_background_obj_get(Evas_Object *par,
                                                      const char *path,
                                                      const char *group);
-static Evas_Object *_entrance_gui_user_icon_random_get(Evas_Object *obj,
-                                                       const char *username);
-static Evas_Object *_entrance_gui_user_content_get(void *data EINA_UNUSED,
+static Evas_Object *_entrance_gui_login_icon_random_get(Evas_Object *obj,
+                                                       const char *login);
+static Evas_Object *_entrance_gui_login_content_get(void *data EINA_UNUSED,
                                                    Evas_Object *obj,
                                                    const char *part);
 static Eina_List* _entrance_gui_string_to_entrance_image(Eina_List *src,
                                                          const char *stdfile);
 static Eina_List* _entrance_gui_theme_icons_cache_fill(Evas_Object *obj,
                                                        const char *themename);
-static void _entrance_gui_actions_populate();
+static void _entrance_gui_actions_populate(void);
 static void _entrance_gui_action_clicked_cb(void *data EINA_UNUSED,
                                             Evas_Object *obj EINA_UNUSED,
                                             void *event_info);
@@ -79,8 +79,8 @@ static void _entrance_gui_time_update(Evas_Object *layout);
 static Eina_Bool _entrance_gui_time_update_cb(void *data);
 static void _entrance_gui_login_form(Entrance_Screen *screen, Evas_Object *obj);
 static void _entrance_gui_update(void);
-static void _entrance_gui_users_populate(void);
-static void _entrance_gui_user_sel_cb(void *data,
+static void _entrance_gui_logins_populate(void);
+static void _entrance_gui_login_sel_cb(void *data,
                                       Evas_Object *obj EINA_UNUSED,
                                       void *event_info);
 
@@ -103,7 +103,7 @@ entrance_gui_init(const char *theme)
    PT("Gui init: %s", theme);
    _gui = calloc(1, sizeof(Entrance_Gui));
    _gui->theme = eina_stringshare_add(theme);
-   _gui->autoselect_last_user = EINA_TRUE; /* Default to enabled */
+   _gui->autoselect_last_login = EINA_TRUE; /* Default to enabled */
 
    i = ecore_x_xinerama_screen_count_get();
    if (i < 1) i = 1;
@@ -464,14 +464,14 @@ entrance_gui_actions_set(Eina_List *actions)
 }
 
 static void
-_entrance_gui_users_populate(void)
+_entrance_gui_logins_populate(void)
 {
    Entrance_Screen *screen;
    Eina_List *l;
    Evas_Object *ol;
    Entrance_Fill *ef;
    const char *style;
-   const Entrance_Login *first_user = NULL;
+   const Entrance_Login *first_login = NULL;
 
    screen = eina_list_data_get(_gui->screens);
 
@@ -482,26 +482,26 @@ _entrance_gui_users_populate(void)
 
    PT("Add users list, using item style: %s", style);
    ef = entrance_fill_new(style,
-                          _entrance_gui_user_text_get,
-                          _entrance_gui_user_content_get);
+                          _entrance_gui_login_text_get,
+                          _entrance_gui_login_content_get);
 
    /* Get first user (which is the last logged-in from history) */
-   first_user = eina_list_data_get(_gui->users);
+   first_login = eina_list_data_get(_gui->logins);
 
    EINA_LIST_FOREACH(_gui->screens, l, screen)
      {
         ol = ENTRANCE_GUI_GET(screen->edj, ENTRANCE_EDJE_PART_USERS);
         if (!ol) continue;
-        entrance_fill(ol, ef, _gui->users, NULL,
-                      _entrance_gui_user_sel_cb, screen->login);
+        entrance_fill(ol, ef, _gui->logins, NULL,
+                      _entrance_gui_login_sel_cb, screen->login);
         elm_object_signal_emit(screen->edj,
                                ENTRANCE_EDJE_SIGNAL_USERS_ENABLED, "");
 
         /* Auto-select and pre-fill first user (last logged-in) if enabled */
-        if (first_user && _gui->autoselect_last_user)
+        if (first_login && _gui->autoselect_last_login)
           {
-             PT("Auto-selecting user: %s", first_user->login);
-             entrance_login_login_set(screen->login, first_user->login);
+             PT("Auto-selecting user: %s", first_login->login);
+             entrance_login_login_set(screen->login, first_login->login);
              /* Bring first item into view and select it */
              Elm_Object_Item *it = elm_gengrid_first_item_get(ol);
              if (it)
@@ -510,7 +510,7 @@ _entrance_gui_users_populate(void)
                   elm_gengrid_item_bring_in(it, ELM_GENGRID_ITEM_SCROLLTO_IN);
                }
           }
-        else if (!_gui->autoselect_last_user)
+        else if (!_gui->autoselect_last_login)
           {
              PT("Auto-select disabled by configuration");
           }
@@ -519,26 +519,26 @@ _entrance_gui_users_populate(void)
 }
 
 void
-entrance_gui_users_set(Eina_List *users)
+entrance_gui_logins_set(Eina_List *logins)
 {
-   _gui->users = users;
-   _entrance_gui_users_populate();
+   _gui->logins = logins;
+   _entrance_gui_logins_populate();
 }
 
 const Eina_List *
-entrance_gui_users_get(void)
+entrance_gui_logins_get(void)
 {
-   return _gui->users;
+   return _gui->logins;
 }
 
 const Entrance_Login*
-entrance_gui_user_get(const char* name)
+entrance_gui_login_get(const char* login)
 {
    const Entrance_Login *el;
    Eina_List *l;
-   EINA_LIST_FOREACH(_gui->users, l, el)
+   EINA_LIST_FOREACH(_gui->logins, l, el)
      {
-       if(!strcmp(name, el->login))
+       if(!strcmp(login, el->login))
          {
             return el;
          }
@@ -566,34 +566,34 @@ entrance_gui_xsessions_get(void)
 }
 
 void
-entrance_gui_conf_set(const Entrance_Conf_Gui_Event *conf)
+entrance_gui_config_set(const Entrance_Config_Gui_Event *config)
 {
-   if (_gui->bg.path != conf->bg.path &&
-       (conf->bg.path) && (*conf->bg.path))
+   if (_gui->bg.path != config->bg.path &&
+       (config->bg.path) && (*config->bg.path))
      {
-        eina_stringshare_replace(&_gui->bg.path, conf->bg.path);
+        eina_stringshare_replace(&_gui->bg.path, config->bg.path);
         _gui->bg_changed = EINA_TRUE;
-        _gui->conf_bg.path = conf->bg.path;
+        _gui->config_bg.path = config->bg.path;
      }
-   if (_gui->bg.group != conf->bg.group && 
-       (conf->bg.group) && (*conf->bg.group))
+   if (_gui->bg.group != config->bg.group && 
+       (config->bg.group) && (*config->bg.group))
      {
-        eina_stringshare_replace(&_gui->bg.group, conf->bg.group);
+        eina_stringshare_replace(&_gui->bg.group, config->bg.group);
         _gui->bg_changed = EINA_TRUE;
-        _gui->conf_bg.group = conf->bg.group;
+        _gui->config_bg.group = config->bg.group;
      }
-   if (_gui->conf_bg.random != conf->bg.random)
+   if (_gui->config_bg.random != config->bg.random)
      {
-        _gui->conf_bg.random = conf->bg.random;
+        _gui->config_bg.random = config->bg.random;
         _gui->bg_changed = EINA_TRUE;
      }
-   if (_gui->req_passwd != conf->req_passwd)
+   if (_gui->require_password != config->require_password)
      {
-        _gui->req_passwd = conf->req_passwd;
+        _gui->require_password = config->require_password;
      }
-   if (_gui->showlogin != conf->showlogin)
+   if (_gui->showlogin != config->showlogin)
      {
-        _gui->showlogin = conf->showlogin;
+        _gui->showlogin = config->showlogin;
         // not the best location but better than in _entrance_gui_update
         if(_gui->showlogin)
         {
@@ -602,13 +602,13 @@ entrance_gui_conf_set(const Entrance_Conf_Gui_Event *conf)
                                    ENTRANCE_EDJE_SIGNAL_LOGIN_SHOW, "");
         }
      }
-   if (_gui->vkbd_enabled != conf->vkbd_enabled)
+   if (_gui->vkbd_enabled != config->vkbd_enabled)
      {
-        _gui->vkbd_enabled = conf->vkbd_enabled;
+        _gui->vkbd_enabled = config->vkbd_enabled;
      }
-   if (_gui->autoselect_last_user != conf->autoselect_last_user)
+   if (_gui->autoselect_last_login != config->autoselect_last_login)
      {
-        _gui->autoselect_last_user = conf->autoselect_last_user;
+        _gui->autoselect_last_login = config->autoselect_last_login;
      }
    _entrance_gui_update();
 }
@@ -633,9 +633,9 @@ entrance_gui_theme_path_get(void)
 }
 
 Eina_Bool
-entrance_gui_req_passwd_get(void)
+entrance_gui_require_password_get(void)
 {
-   return _gui->req_passwd;
+   return _gui->require_password;
 }
 
 static Evas_Object *
@@ -686,7 +686,7 @@ _entrance_gui_update(void)
 }
 
 static const char *
-_entrance_gui_background_random_get(const char *username)
+_entrance_gui_background_random_get(const char *login)
 {
     unsigned int max = 0;
     unsigned int rnd = 0;
@@ -697,9 +697,9 @@ _entrance_gui_background_random_get(const char *username)
     const Eina_List *sys_backgrounds = NULL;
     const Eina_List *user_backgrounds = NULL;
 
-    if (username)
+    if (login)
     {
-        el = entrance_gui_user_get(username);
+        el = entrance_gui_login_get(login);
         if (el)
         {
             user_backgrounds = el->background_pool;
@@ -729,7 +729,7 @@ _entrance_gui_background_random_get(const char *username)
 
 
 static Evas_Object*
-_entrance_gui_user_icon_random_get(Evas_Object *obj, const char *username)
+_entrance_gui_login_icon_random_get(Evas_Object *obj, const char *login)
 {
    unsigned int max = 0;
    unsigned int rnd = 0;
@@ -741,7 +741,7 @@ _entrance_gui_user_icon_random_get(Evas_Object *obj, const char *username)
    const Eina_List *user_icons = NULL;
 
    o = elm_icon_add(obj);
-   el = entrance_gui_user_get(username);
+   el = entrance_gui_login_get(login);
    if (el)
    {
        user_icons = el->icon_pool;
@@ -774,30 +774,30 @@ _entrance_gui_user_icon_random_get(Evas_Object *obj, const char *username)
 }
 
 static void
-_entrance_gui_user_sel_cb(void *data,
+_entrance_gui_login_sel_cb(void *data,
                           Evas_Object *obj EINA_UNUSED,
                           void *event_info)
 {
    const char *path;
    const char *group;
-   const Entrance_Login *eu;
-   eu = elm_object_item_data_get(event_info);
-   entrance_login_login_set(data, eu->login);
+   const Entrance_Login *el;
+   el = elm_object_item_data_get(event_info);
+   entrance_login_login_set(data, el->login);
 
-    path = eu->bg.path;
+    path = el->bg.path;
     if(!path)
     {
-        if(_gui->conf_bg.random)
-            path = _entrance_gui_background_random_get(eu->login);
-        if(!path && _gui->conf_bg.path)
-            path = _gui->conf_bg.path;
+        if(_gui->config_bg.random)
+            path = _entrance_gui_background_random_get(el->login);
+        if(!path && _gui->config_bg.path)
+            path = _gui->config_bg.path;
     }
     eina_stringshare_replace(&_gui->bg.path, path);
     _gui->bg.path = path;
 
-    group = eu->bg.group;
-    if(!group && (_gui->conf_bg.group))
-        group = _gui->conf_bg.group;
+    group = el->bg.group;
+    if(!group && (_gui->config_bg.group))
+        group = _gui->config_bg.group;
     eina_stringshare_replace(&_gui->bg.group, group);
     _gui->bg.group = group;
 
@@ -807,45 +807,45 @@ _entrance_gui_user_sel_cb(void *data,
 
 
 static char *
-_entrance_gui_user_text_get(void *data,
+_entrance_gui_login_text_get(void *data,
                             Evas_Object *obj EINA_UNUSED,
                             const char *part)
 {
-   const Entrance_Login *eu;
-   eu = data;
+   const Entrance_Login *el;
+   el = data;
    if (part && !strcmp(part, "elm.text.sub"))
-     if (eu->session)
-       return strdup(eu->session);
+     if (el->session)
+       return strdup(el->session);
      else
        return NULL;
    else
-     return strdup(eu->login);
+     return strdup(el->login);
 }
 
 static Evas_Object *
-_entrance_gui_user_content_get(void *data EINA_UNUSED,
+_entrance_gui_login_content_get(void *data EINA_UNUSED,
                                Evas_Object *obj,
                                const char *part)
 {
    Evas_Object *ic = NULL;
-   Entrance_Login *eu;
+   Entrance_Login *el;
 
-   eu = data;
-   if (eu && !strcmp(part, "elm.swallow.icon"))
+   el = data;
+   if (el && !strcmp(part, "elm.swallow.icon"))
      {
         Evas_Object *o;
 
         ic = entrance_gui_theme_get(obj, ENTRANCE_EDJE_GROUP_USER);
-        if ((!eu->image.path) && (!eu->image.group))
-          o = _entrance_gui_user_icon_random_get(obj, eu->login);
-        else if(eu->image.path && (!eu->image.group))
+        if ((!el->image.path) && (!el->image.group))
+          o = _entrance_gui_login_icon_random_get(obj, el->login);
+        else if(el->image.path && (!el->image.group))
           {
              o = elm_icon_add(obj);
-             elm_image_file_set(o, eu->image.path, NULL);
+             elm_image_file_set(o, el->image.path, NULL);
           }
         else
           {
-             o = entrance_gui_theme_get(obj, eu->image.group);
+             o = entrance_gui_theme_get(obj, el->image.group);
           }
 
         evas_object_size_hint_weight_set(o, EVAS_HINT_EXPAND, EVAS_HINT_EXPAND);
@@ -894,7 +894,7 @@ _entrance_gui_action_clicked_cb(void *data EINA_UNUSED,
 }
 
 static void
-_entrance_gui_actions_populate()
+_entrance_gui_actions_populate(void)
 {
    Evas_Object *o;
    Eina_List *l;
